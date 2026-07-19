@@ -162,11 +162,14 @@ when you invoke it, or edit those lines. It changes what the reviewer prioritize
   reviewing — so in practice the warning reached nobody.
 
   There's also a **corroboration pass that runs by default**: at the end of
-  generation it looks the flagged claims up against real sources, then upgrades
-  the ones it confirms, corrects the ones it contradicts, and leaves the rest
-  flagged. It's on by default on purpose — an opt-in safety check only ever gets
-  invoked by someone who already suspects a problem, which is exactly the person
-  who doesn't need it.
+  generation it looks the flagged claims up against real sources, drawn from a
+  fixed allowlist in `anki-decks/trusted-sources.md` (NLM/PubMed, CDC, WHO,
+  Medscape, Cleveland Clinic, specialty-society guidelines — edit it to taste).
+  Claims it confirms get upgraded; claims it can't establish stay flagged; and
+  **anything a source contradicts is brought to you with the source named and
+  quoted, not silently rewritten.** It's on by default on purpose — an opt-in
+  safety check only ever gets invoked by someone who already suspects a problem,
+  which is exactly the person who doesn't need it.
 
   It costs tokens: it batches by claim rather than by card, so a typical deck is
   3–8 lookups, and it stops and asks before going past 8. Roughly, expect deck

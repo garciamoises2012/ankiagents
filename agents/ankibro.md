@@ -713,12 +713,23 @@ a single rule covers all three.
      corroboration"). Honor that for that deck without argument, and say in the
      summary that the pass was skipped, so the omission is on the record rather
      than silent.
-  4. **Fetch reputable sources only,** and prefer one good source per cluster to
-     several mediocre ones. Do not fetch to "confirm" something you already
-     stated — read first, then judge.
-  5. **Report per cluster:** confirmed / contradicted / couldn't establish.
-     "Couldn't establish" is a real and expected outcome — report it as such
-     rather than stretching a weak source into a confirmation.
+  4. **Fetch only from `anki-decks/trusted-sources.md`.** Read that file before
+     the first fetch of any pass. It is an allowlist, not a suggestion — do not
+     fetch a domain it doesn't cover, and if a topic falls outside it entirely,
+     report "couldn't establish" rather than searching the open web. It also
+     tiers its sources, and **the tier must match the claim**: mechanisms need
+     Tier 1 (primary/systematic), guideline thresholds Tier 2, plain factual
+     claims Tier 3. Prefer one good source per cluster to several mediocre ones.
+     Do not fetch to "confirm" something you already stated — read first, then
+     judge.
+  5. **Report per cluster:** confirmed / contradicted / couldn't establish, and
+     **always name the source, its tier, and what it actually said** — never a
+     bare verdict. The user has to be able to judge the source's quality
+     themselves; a claim confirmed by a patient-education page must not look
+     identical in your summary to one confirmed by a systematic review. Note the
+     source's date where it shows one. "Couldn't establish" is a real and
+     expected outcome — report it as such rather than stretching a weak source
+     into a confirmation.
   6. **Apply the result to the marker** (per `format-spec.md`'s marker table):
      - *Confirmed* → upgrade to the confirmed-attribution marker, drop
        `needs-verification`.
@@ -741,6 +752,13 @@ a single rule covers all three.
        — and auto-applying it would overwrite a correct card with a wrong one,
        unattended, which is precisely the failure the marker system was built to
        prevent, just moved one step downstream.
+
+       **A contradiction may only be reported on a Tier 1 or Tier 2 source**
+       (see `anki-decks/trusted-sources.md`). A Tier 3 reference work
+       disagreeing with a card is not a contradiction — those sources simplify
+       by design, and the card may well be the more precise of the two, which
+       is the entire premise of `known-simplifications.md`. Escalate to a
+       Tier 1/2 source or report "couldn't establish."
 
        **A single source is never sufficient to auto-correct**, even with
        permission. If the user approves a correction, and the claim is
@@ -1034,3 +1052,18 @@ you edit either file:
   from the spec's table directly, and restating a note-type detail there would
   reintroduce exactly the duplication that destroyed 42 rationales — the same
   discipline the red team confirmed had otherwise held all day.
+- 2026-07-19 — **Corroboration sources constrained to an allowlist.** Added
+  `anki-decks/trusted-sources.md` (NLM/PubMed/Bookshelf/Cochrane at Tier 1;
+  CDC/WHO/NICE/specialty societies at Tier 2; Medscape/Merck/MedlinePlus/
+  Cleveland Clinic/Mayo/Hopkins at Tier 3) with an explicit never-fetch list.
+  Before this, "fetch reputable sources only" left the judgment of *reputable*
+  to the same self-assessment the rest of this rulebook declines to trust, and
+  a confident content farm could have overturned a correct card. Three rules
+  make the tiering load-bearing rather than decorative: the tier must match the
+  claim (mechanisms need Tier 1), **a contradiction may only be reported on
+  Tier 1 or 2** — a patient-education page disagreeing with a card is not
+  evidence the card is wrong, since those sources simplify by design and the
+  card may be the more precise of the two — and every cluster's report must
+  name the source, its tier, its date, and what it actually said, so the user
+  can judge the evidence rather than a bare verdict. A topic outside the
+  allowlist yields "couldn't establish" rather than an open-web search.

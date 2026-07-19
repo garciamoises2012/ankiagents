@@ -147,5 +147,6 @@ minutes, once. Instructions are in the file.
 | `deck-paths.md` | The real names of your decks, so nothing gets imported to a near-miss name. **You must fill this in.** |
 | `tag-scheme.md` | Tag naming, kept consistent across decks made months apart |
 | `known-simplifications.md` | Topics where the textbook story is oversimplified; cards on these get flagged automatically |
+| `trusted-sources.md` | The only sites the corroboration pass is allowed to check against. Edit if you want different ones. |
 | `extract_source.py` | Converts PowerPoint/PDF/Word into text the agent can read |
 | `*.prev.txt` | Backups of previous deck versions, used to catch duplicates on re-import |
