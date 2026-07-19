@@ -1,0 +1,117 @@
+# How this thing works — the plain version
+
+This is the page for *you*, not the agents. Everything else in this folder is
+written for them. You should not have to read any of it.
+
+---
+
+## What you do
+
+1. Point it at a lecture, article, PDF, or PowerPoint. Say what you want cards on.
+2. It builds the deck and writes `.txt` files into `anki-decks/`.
+3. You import them into Anki.
+4. **You do one 5-second check** (below). That's your whole job.
+
+## The one check that matters
+
+**After importing, open a single card and look for the "Why."**
+
+Every card is supposed to have the answer *and* a short reason underneath it.
+If the Why is there, everything worked. If it's missing, something ate it — tell
+Claude and it'll go find it.
+
+That single look catches the worst failure this system can have.
+
+### If you want the earlier warning (optional)
+
+On Anki's import screen, before you click Import:
+
+- The top shows your columns as numbered boxes: **1, 2, 3**
+- The bottom, under **Field mapping**, lists: **Front, Back, Tags**
+
+**Count them. They should match — three boxes, three entries.** If there are
+four boxes but only three entries, one column has nowhere to go, and Anki throws
+it away without saying anything. Cancel and say so.
+
+### If you're re-importing a deck you already have
+
+The summary afterwards should say **updated**, not **added**. If it says a pile
+were *added*, you're getting duplicates sitting next to your old cards instead of
+replacing them. Say so and it can be cleaned up.
+
+---
+
+## What the system promises
+
+- **Every card has a reason, not just an answer.** This is the whole point. Bare
+  facts are what it's built to never produce.
+- **One idea per card**, except for genuine comparison tables and "two separate
+  mechanisms cause the same thing" cards, which are allowed to hold more.
+- **It won't overstate.** If your source hedged, the card hedges. If it had to
+  fill in a gap from general knowledge rather than your source, that card gets
+  tagged `needs-verification` and it tells you which ones.
+- **It won't invent citations.** If it names a study, that study said that thing.
+- **No colored body text.** Black on bright table cells only; everything else
+  inherits your theme so it stays readable in dark mode and on AnkiWeb.
+
+## What it will never do
+
+- **It will never find or make an image for image-occlusion cards.** It can tell
+  you which diagram is worth masking and which parts to mask, but you supply the
+  picture. An AI-drawn anatomy diagram is confidently wrong in ways you'd study
+  without noticing.
+- **It can't see your Anki collection.** It writes files; it cannot look at what
+  actually landed. That's why the check above is yours.
+
+---
+
+## Why there are two rulebooks
+
+One agent writes the cards. A different one audits them, with its own separate
+rulebook. Two independent checkers, so one mistake doesn't sail through.
+
+The one thing that broke, historically: they *each* used to keep their own copy
+of basic facts — like how many columns a file should have. Those copies drifted
+apart and started contradicting each other, and the disagreement silently deleted
+the "Why" from 42 cards. Fixed by moving shared facts into one file both read
+(`format-spec.md`), while their judgment stays separate. Two nurses, one chart.
+
+**That's why you shouldn't restate a column count or a field layout anywhere
+else, even in a comment.** The moment a fact lives in two places, it starts
+drifting.
+
+---
+
+## If a card feels thin
+
+**Say so.** Don't assume it's a limitation of the approach.
+
+For weeks in the original author's setup, cards were arriving with the answer but
+no reason, and that looked exactly like "the AI couldn't go deeper." It wasn't.
+The reasoning was being written and then thrown away at import by a formatting
+bug. The observation was right; the explanation was wrong.
+
+You are the only one who sees the cards in their final state. When something
+feels off, that's evidence — make Claude go look at the actual cards in Anki, not
+at the files. Seven rounds of reviewing files found nothing. One afternoon of
+opening Anki found three real bugs.
+
+---
+
+## Before your first deck: fill in `deck-paths.md`
+
+It ships as a template with placeholder names. It has to describe *your* Anki
+decks, or the agents will write a `#deck:` header that doesn't match anything you
+have — and Anki will silently create a new deck instead of telling you. Five
+minutes, once. Instructions are in the file.
+
+## The other files here (you don't need to read these)
+
+| File | What it is |
+|---|---|
+| `format-spec.md` | Column counts and where the rationale goes — shared truth for both agents |
+| `deck-paths.md` | The real names of your decks, so nothing gets imported to a near-miss name. **You must fill this in.** |
+| `tag-scheme.md` | Tag naming, kept consistent across decks made months apart |
+| `known-simplifications.md` | Topics where the textbook story is oversimplified; cards on these get flagged automatically |
+| `extract_source.py` | Converts PowerPoint/PDF/Word into text the agent can read |
+| `*.prev.txt` | Backups of previous deck versions, used to catch duplicates on re-import |
