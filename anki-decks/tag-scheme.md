@@ -127,6 +127,15 @@ under one domain.**
   rule 11's topic-triggered clause; the supervisor checks this as item 14).
 - `corrected::<year-month>` is a cross-cutting meta-tag for cards fixed after
   being found wrong post-hoc — always paired with a real topic tag.
+- `corroborated::<year-month>` is a cross-cutting meta-tag for cards whose
+  bridged rationale was later confirmed by ankibro's corroboration pass against
+  a source **the agent found**, rather than one supplied by the user. Always
+  paired with a real topic tag. It exists so an agent-corroborated card stays
+  permanently distinguishable from one confirmed against the user's own
+  reference list — both drop `needs-verification`, so without this tag the two
+  would be indistinguishable afterward, and a later verification pass would have
+  no way to tell which cards rest on a web source the user never saw. Added
+  2026-07-19 alongside the default-on corroboration pass.
 - `related::` tags are **bidirectional by convention** and must be maintained as
   such. Whenever a `related::<B>` tag is added to a card in deck A pointing at
   deck B, a reciprocal `related::<A>` tag must also be added to the matching

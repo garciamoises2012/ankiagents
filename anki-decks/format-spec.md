@@ -25,9 +25,9 @@ Judgment stays duplicated; facts live here, once.
 
 | Note type | Real fields | Export columns | Where the rationale goes |
 |---|---|---|---|
-| `Basic` | Front, Back | **3** — `Front<TAB>Back<TAB>Tags` | inside **Back**, after `<br><br><i>Why:</i> ` |
+| `Basic` | Front, Back | **3** — `Front<TAB>Back<TAB>Tags` | inside **Back**, after `<br><br>` + the marker (see below) |
 | `Basic (and reversed card)` | Front, Back | **3** — `Front<TAB>Back<TAB>Tags` | inside **Back**, same convention |
-| `Cloze` | Text, Back Extra | **3** — `Text<TAB>Back Extra<TAB>Tags` | in **Back Extra** (its own real field — no `Why:` marker needed) |
+| `Cloze` | Text, Back Extra | **3** — `Text<TAB>Back Extra<TAB>Tags` | in **Back Extra** (its own real field — no `Why:` label needed, but see the marker rules below) |
 | `Styled Basic` | Front, Back | **3** — `Front<TAB>Back<TAB>Tags` | inside **Back**, as `<div class="pearl">…</div>` |
 
 **Tags is never a field.** It is always a trailing column, on every note type.
@@ -45,15 +45,74 @@ Stock `Basic` / `Basic (and reversed card)`:
 …answer text.<br><br><i>Why:</i> …rationale text.
 ```
 
-A source-attributed variant is also valid and preferred when the rationale rests
-on a specific named source:
-
-```
-…answer text.<br><br><i>Why (Mittal et al., 2021):</i> …rationale text.
-```
-
 Verified against real decks in the original author's collection — this is
 their established convention, not a new invention.
+
+### The `Why:` marker carries the confidence level (mandatory)
+
+**The marker text is not decorative. It is the only accuracy signal that reaches
+the user during review.** Tags do not — the user studies by suspending decks, not
+by filtering tags, so a `needs-verification` tag is invisible at the moment the
+card is actually being read. The marker is in the Back field, inside the text
+they are already looking at, so it cannot be missed. Choose it by where the
+rationale came from:
+
+| Marker | Use when | Paired tag |
+|---|---|---|
+| `<i>Why:</i>` | the rationale is stated in, or directly follows from, the user's own source material | none required |
+| `<i>Why (<Author>, <year>):</i>` | the rationale rests on a specific named source **whose attribution you have confirmed** against a supplied reference list or document | none required |
+| `<i>Why (not from your source — verify):</i>` | the rationale is **bridged** from general clinical/scientific knowledge rather than the user's material (ankibro rule 9) | `needs-verification` |
+| `<i>Why (simplified — competing explanations exist):</i>` | the rationale compresses a longer mechanism, the literature genuinely disagrees, or the topic is listed in `known-simplifications.md` (ankibro rules 11/16) | `needs-verification` + `contested-mechanism` |
+| `<i>Why (source hedges — <the source's own qualifier>):</i>` | the user's source itself qualifies the claim ("proposed," "thought to," "mechanism unclear") — rule 15 | `needs-verification` |
+
+**The marker and the tags must agree, always.** A card tagged
+`needs-verification` with a bare `<i>Why:</i>` marker is a violation — it is
+precisely the failure this convention exists to prevent, because the tag will
+never be seen and the card will read as fully sourced. The reverse is equally a
+violation: a cautionary marker with no matching tag.
+
+When two rows both apply, **the more cautionary marker wins** and the tags union
+(e.g. bridged *and* on a `known-simplifications.md` topic → use the "simplified"
+marker, carry both tags). The cautionary rows rank, least to most cautionary:
+**source-hedges → not-from-your-source → simplified.** Use that ordering rather
+than re-deciding per card, so ankibro and ankibro-supervisor cannot reach
+different answers about which row is "stricter" on the same combination.
+
+**`Cloze` note type:** the rationale lives in `Back Extra`, its own real field, so
+no `Why:` label is needed for the sourced case. But when any cautionary row above
+applies, **lead `Back Extra` with the marker's parenthetical anyway** — e.g.
+`(Not from your source — verify.) …rationale text.` The confidence signal must
+survive on every note type, not just the ones with a `Why:` label.
+
+**`Styled Basic`:** the rationale lives inside `<div class="pearl">`. Put the same
+marker as the first thing inside the pearl, in `<i>` tags, before the rationale
+text.
+
+### If a marker is later corroborated
+
+**Corroboration is not the same as source-confirmation, and the two must stay
+distinguishable.** The confirmed-attribution row above means *the user's own
+material named this source and you checked it against a supplied reference list
+or document*. A claim confirmed by ankibro's corroboration pass is weaker: the
+source was found by the agent, not supplied by the user, and may be a guideline
+page or reference site with no clean `<Author, year>` at all. Collapsing both
+into one marker would destroy the audit trail on exactly the cards — bridged,
+unfamiliar to the user — where knowing which is which matters most.
+
+So when the corroboration pass (see ankibro's "Corroborating bridged rationale")
+confirms a claim:
+
+- Use the confirmed-attribution marker **only if** the corroborating source has a
+  genuine citable author/year. Otherwise keep the marker's parenthetical
+  descriptive of the actual source (e.g. a named guideline or reference work) —
+  never invent an author to fit the format.
+- Drop `needs-verification`, and **add `corroborated::<year-month>`** — a
+  meta-tag analogous to `corrected::<year-month>`, which keeps
+  agent-corroborated cards searchable and distinct from user-source-confirmed
+  ones forever after.
+- **That is a Front-preserving edit** — it changes only the Back field, so it
+  updates cleanly on re-import rather than orphaning the original. Do not also
+  reword the Front in the same pass.
 
 ## `Styled Basic` HTML classes
 

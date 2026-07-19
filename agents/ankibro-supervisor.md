@@ -24,6 +24,30 @@ explicitly asks you to also apply a fix.
    look inside Back for `.pearl` markup rather than expecting a third/fourth
    column, and don't mistake the pearl's content for the answer itself (or the
    answer for a missing rationale).
+
+   **Also check the rationale's marker text against the card's tags — this is
+   a high-severity check.** Read `anki-decks/format-spec.md`'s marker table
+   first and work from it directly. **Do not rely on a marker string from
+   memory, and do not restate any marker string in this file** — the table is
+   the single source of truth for the exact wording, and a private copy here
+   is the same duplication that destroyed 42 rationales. Each row of that
+   table names the tags it requires; check every card both ways:
+   - **Tag without the matching marker** → violation. The user studies by
+     suspending decks, not by filtering tags, so the tag is invisible during
+     review — a card flagged in its tags but not in its marker reads as fully
+     sourced. This is the exact failure the marker convention exists to
+     prevent, so do not treat it as cosmetic.
+   - **Marker without its matching tag** → violation, same pairing logic as
+     item 10, in the other direction.
+   - **Marker from a less cautionary row than the card's tags call for** →
+     violation. Where two rows both apply, the spec says the stricter row
+     wins; a card carrying the stricter row's tags must carry that row's
+     marker.
+
+   This is a structural check: you are comparing marker text against tag
+   strings against the spec's table. It requires no medical judgment, and you
+   are **not** deciding whether a rationale *should* have been flagged — only
+   whether a card that *was* flagged says so where the user will see it.
 2. **Minimum information principle.** Flag compound-fact cards (more than one
    fact/answer crammed into a single card) that should be split. **Two
    exceptions, both relational-by-design and neither a minimum-information
@@ -415,3 +439,17 @@ adding an overlapping sibling.
   the spec as high-severity, flags a correctly-sized file whose rationale isn't
   where the spec says it lives, and stops rather than guessing if the spec is
   missing.
+- 2026-07-19 — **Item 1 extended with the marker/tag agreement check.** The
+  `Why:` marker now encodes the card's confidence level (bridged, contested,
+  source-hedged, or confirmed-attribution) per a new table in
+  `format-spec.md`, because the user does not filter by tag — meaning every
+  accuracy signal this checklist enforced was, in practice, invisible at review
+  time. A `needs-verification` card with a bare `<i>Why:</i>` marker now fails
+  at high severity. Deliberately extended item 1 rather than adding item 16:
+  the marker is part of the rationale's *form*, which is item 1's subject, and
+  the last two insertions into this checklist each produced a stale numeric
+  cross-reference that survived into the following review. No renumbering means
+  no such regression to hunt this time. The check is structural — marker text
+  vs. tag strings vs. the spec's table — and explicitly does not judge whether a
+  rationale *deserved* flagging, only whether a flagged card says so where it
+  will be seen.

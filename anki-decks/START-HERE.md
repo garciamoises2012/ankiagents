@@ -47,12 +47,46 @@ replacing them. Say so and it can be cleaned up.
   facts are what it's built to never produce.
 - **One idea per card**, except for genuine comparison tables and "two separate
   mechanisms cause the same thing" cards, which are allowed to hold more.
-- **It won't overstate.** If your source hedged, the card hedges. If it had to
-  fill in a gap from general knowledge rather than your source, that card gets
-  tagged `needs-verification` and it tells you which ones.
+- **It won't overstate.** If your source hedged, the card hedges.
+- **It tells you, on the card, when it made something up from general
+  knowledge.** This is the important one. Read the "Why" line's label:
+
+  | What you see | What it means |
+  |---|---|
+  | *Why:* | Came from your own material. |
+  | *Why (Author, year):* | Came from a real source it checked. |
+  | *Why (not from your source — verify):* | **Filled in from general knowledge.** Nothing checked this. |
+  | *Why (simplified — competing explanations exist):* | Real, but the full story is messier or disputed. |
+  | *Why (source hedges — …):* | Your own source wasn't certain either. |
+
+  The bottom three are the cards to be careful with — especially on material
+  that's new to you, where you can't catch an error yourself. They're labeled on
+  the card *because* you shouldn't have to remember to go looking for them.
 - **It won't invent citations.** If it names a study, that study said that thing.
 - **No colored body text.** Black on bright table cells only; everything else
   inherits your theme so it stays readable in dark mode and on AnkiWeb.
+
+## It goes online — worth knowing before you run it
+
+When it makes a deck, it **looks up the shakiest claims on the web
+automatically** before handing you the file. Specifically: the cards that got one
+of the cautionary labels above, grouped by topic so it's a handful of lookups,
+not one per card.
+
+- **Confirmed** → the label gets upgraded and the card is trusted.
+- **Couldn't find anything** → nothing changes. A failed check is not a pass.
+- **The source disagrees with the card** → **it stops and asks you.** It shows
+  you the card and what the source said, and changes nothing until you agree. It
+  is not allowed to quietly rewrite a card you've already studied because one web
+  page disagreed.
+
+This is on by default because a safety check you have to remember to request is
+one you'll request on the decks you already feel confident about, and never on
+the ones where you're lost.
+
+It costs tokens — figure roughly double per deck. **Say "skip corroboration"**
+for any deck where you don't want it, and it will note the skip in its summary so
+you never have to wonder whether it ran.
 
 ## What it will never do
 

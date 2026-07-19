@@ -152,6 +152,27 @@ when you invoke it, or edit those lines. It changes what the reviewer prioritize
   structure, format, atomicity, and tagging. A "Pass" verdict means the file is
   well-formed, never that the medicine is right. The rulebooks make the auditor
   say this on every verdict line, on purpose.
+
+  What it *does* do is tell you which cards to distrust, **on the card itself**.
+  The "Why" line is labeled by where the reasoning came from — a bare `Why:`
+  means it came from your material, while `Why (not from your source — verify):`
+  means it was filled in from general knowledge and nothing checked it. Full
+  table in `anki-decks/START-HERE.md`. This exists because the earlier design put
+  that signal in an Anki *tag*, and tags are invisible while you're actually
+  reviewing — so in practice the warning reached nobody.
+
+  There's also a **corroboration pass that runs by default**: at the end of
+  generation it looks the flagged claims up against real sources, then upgrades
+  the ones it confirms, corrects the ones it contradicts, and leaves the rest
+  flagged. It's on by default on purpose — an opt-in safety check only ever gets
+  invoked by someone who already suspects a problem, which is exactly the person
+  who doesn't need it.
+
+  It costs tokens: it batches by claim rather than by card, so a typical deck is
+  3–8 lookups, and it stops and asks before going past 8. Roughly, expect deck
+  generation to cost about double what it would without the pass. Say **"skip
+  corroboration"** for any deck where you don't want it — the agent will note the
+  skip in its summary rather than staying quiet about it.
 - **It cannot see your Anki collection.** Both agents only ever read the exported
   file. Every format bug this system has ever had became visible at the *import
   screen*, not in the files — which is why the human check is load-bearing.

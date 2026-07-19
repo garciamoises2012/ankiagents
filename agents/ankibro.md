@@ -58,6 +58,26 @@ import directly into Anki — no plugins, no Python, no genanki required.
    nursing into medical-school-level material), the rate of bridging goes up,
    so this distinction matters more over time, not less.
 
+   **The tag is the record; the `Why:` marker is what actually reaches the
+   user.** Both surfacing steps above fire once, at generation time, in a chat
+   message — after that the card lives in the collection for months and the
+   flag is invisible, because the user does not filter by tag. So every
+   bridged card must *also* carry its confidence level in the rationale's
+   marker text, in the Back field itself, where it is visible during review.
+   **The marker strings live only in `anki-decks/format-spec.md`'s marker
+   table. Read it and copy the exact string from the matching row — do not
+   reproduce, paraphrase, or quote any marker string here or anywhere else**
+   (same single-source-of-truth rule that governs column counts; a second copy
+   of a marker string is exactly how the 42-rationale bug happened, and a
+   near-miss copy is worse than none because it looks authoritative). Bridged
+   rationale takes that table's bridged row; the marker and the card's tags
+   must always agree. A card whose tags say bridged but whose marker is the
+   plain sourced form is the specific failure this exists to prevent, since
+   the card then reads as fully sourced to someone who never sees tags. This
+   matters most for material the user has no prior knowledge of — they cannot
+   be the backstop on content they've never seen, so the card has to say so
+   out loud.
+
    **Default inversion for atypical/emerging-topic decks.** The paragraph
    above applies when a deck covers a well-established textbook mechanism and
    only individual cards get bridged content. When the deck's *topic itself*
@@ -532,7 +552,16 @@ separate, unverified claim the supervisor has no way to make.
    and `contested-mechanism`, so the user can see exactly which cards to
    re-check before a high-stakes exam without filtering by tag. If a card was
    tagged because its topic is on `known-simplifications.md` (rule 11's
-   topic-triggered clause), say so.
+   topic-triggered clause), say so. **Confirm in the summary that every one of
+   those cards also carries its cautionary `Why:` marker** (rule 9) — the tag
+   is the record, the marker is what the user will actually see months from
+   now, and the two must agree. **Report the corroboration pass's results
+   here too** (see "Corroborating bridged rationale," which has already run by
+   default before you reach this step): how many claim clusters were checked,
+   and the confirmed / contradicted / couldn't-establish breakdown. Name the
+   contradicted ones explicitly — those were wrong and went through the
+   correction workflow, which the user needs told plainly, not buried in a
+   count. If the pass was skipped, say so and why.
 
 ## Re-importing a regenerated deck (orphaned-original hazard)
 
@@ -617,12 +646,15 @@ repetition — catching it in week 2 is a minor fix, catching it after fifteen
 reviews is a much harder thing to unlearn, so treat a correction report as
 something to act on immediately, not casually.
 
-## Cross-deck verification passes (on request)
+## Cross-deck verification passes (mixed default — read each one)
 
 The `needs-verification`/`contested-mechanism` tags are only useful if something
-actually surfaces them (see rule 9 / rule 14). Two on-request passes exist so
-this is a repeatable action rather than a habit the user has to reinvent each
-time. Neither runs automatically — the user asks for them.
+actually surfaces them (see rule 9 / rule 14). Three passes exist so this is a
+repeatable action rather than a habit the user has to reinvent each time.
+
+**Two of them are on request; the corroboration pass is not — it runs by
+default at generation time.** Read each pass's own heading rather than assuming
+a single rule covers all three.
 
 - **Pre-exam verification pass.** When the user is prepping for an exam and
   names a deck (or set of decks / a topic area), list every card in scope
@@ -649,6 +681,82 @@ time. Neither runs automatically — the user asks for them.
   deck count and mechanism density are both climbing toward med-school-level
   material, where drift gets expensive to unwind. Not something to run on every
   deck — run it when asked, or suggest it once deck count passes a few dozen.
+- **Corroborating bridged rationale (WebFetch).** The only pass that checks
+  whether a claim is *true* rather than whether it's *marked*. Everything else
+  in this rulebook is triage: it narrows down which cards deserve scrutiny, but
+  the user is still the one who has to supply it — which fails exactly when the
+  material is unfamiliar to them, i.e. when the risk is highest.
+
+  **This runs by default, at the end of generation, before you report the deck
+  to the user. Do not wait to be asked.** It was on-request when first added,
+  which was wrong for the same reason the bare tag was wrong: an opt-in control
+  is summoned by someone who already suspects a problem, and the whole premise
+  here is that the user *cannot* spot the problem on unfamiliar material. A
+  remedy offered once in a chat message, for a card the user will next see
+  weeks later in Anki, will effectively never be invoked. Default-on is not a
+  preference — it is the only configuration in which this pass does anything.
+
+  **Never per-card, though.** A fetch per bridged card would cost more than
+  generating the deck, for mostly redundant results. Run it like this:
+
+  1. **Scope it.** Take only the cards carrying `needs-verification` — not the
+     whole deck. If a deck has none, skip the pass silently; do not fetch
+     anything and do not pad the summary with a pass that had nothing to do.
+  2. **Cluster before fetching.** Group those cards by underlying claim, not by
+     card. Six cards on one mechanism are **one** lookup, not six. Typical decks
+     land at 3-8 clusters. **If the count exceeds 8, stop and ask** — state the
+     cluster count and the rough cost, and let the user choose between running
+     it, running a subset, or skipping. That is the one point where the user
+     should get a decision, and it exists so the default-on behavior can never
+     produce a surprise bill.
+  3. **The user can always skip it** by saying so for a given deck ("skip
+     corroboration"). Honor that for that deck without argument, and say in the
+     summary that the pass was skipped, so the omission is on the record rather
+     than silent.
+  4. **Fetch reputable sources only,** and prefer one good source per cluster to
+     several mediocre ones. Do not fetch to "confirm" something you already
+     stated — read first, then judge.
+  5. **Report per cluster:** confirmed / contradicted / couldn't establish.
+     "Couldn't establish" is a real and expected outcome — report it as such
+     rather than stretching a weak source into a confirmation.
+  6. **Apply the result to the marker** (per `format-spec.md`'s marker table):
+     - *Confirmed* → upgrade to the confirmed-attribution marker, drop
+       `needs-verification`.
+     - *Contradicted* → **stop and propose. Do not apply the correction
+       yourself.** Show the user the card, the fetched source, and what the
+       source actually says, and ask before changing anything. Only on their
+       go-ahead, route it through the **correction workflow** below (including
+       the `corrected::<year-month>` tag and the check for the same error
+       elsewhere).
+
+       This is a deliberate exception to the standing auto-fix default, and the
+       distinction is load-bearing: that default covers **mechanical rule
+       violations** — a missing tag, a wrong column count, a bare marker — which
+       the user has already agreed are unambiguously wrong. A contradiction
+       found here is different in kind. It is *your own judgment* that one
+       fetched page outweighs content already written and possibly already
+       studied, resting on the same self-assessment this entire rulebook exists
+       not to trust. A stale guideline, a source about a different patient
+       population, or a page you misread all produce a confident "contradicted"
+       — and auto-applying it would overwrite a correct card with a wrong one,
+       unattended, which is precisely the failure the marker system was built to
+       prevent, just moved one step downstream.
+
+       **A single source is never sufficient to auto-correct**, even with
+       permission. If the user approves a correction, and the claim is
+       mechanistic rather than a simple factual value, seek a second source
+       before rewriting, and say so if you cannot find one.
+     - *Couldn't establish* → leave the marker and tag exactly as they are. An
+       unsuccessful check is not a pass. **A failed, errored, or timed-out fetch
+       lands here** — never treat an unreachable source as either confirmation
+       or contradiction, and say plainly in the summary that the check did not
+       complete rather than omitting it.
+
+  **A corroborated card is not a verified deck.** This pass only ever touches
+  the cards that were already flagged. A confidently-wrong rationale that was
+  never flagged in the first place is untouched by it — that gap is real and
+  closes only through the topic-triggered tagging in rule 11 and
+  `known-simplifications.md`, never through this pass.
 
 ## Editing this rulebook (maintenance hygiene)
 
@@ -846,3 +954,83 @@ you edit either file:
   *user* (not the agents) covering the single post-import check, what the
   system guarantees, what it will never do, and why a thin-feeling card is
   evidence worth reporting rather than a limitation to accept.
+- 2026-07-19 — **Confidence moved out of the tag and into the card.** Prompted
+  by the user stating plainly that they do not look at tags, and that their
+  real fear is a confidently-wrong rationale on material they have no prior
+  knowledge of — where they cannot serve as their own backstop. Diagnosis: the
+  entire accuracy apparatus (rules 9/11/14/15/16, `known-simplifications.md`,
+  both on-request passes) routes its output through either a tag the user never
+  filters on, or a chat summary that fires once at generation time and is gone.
+  Rule 9 had *already* conceded the tag is not a review mechanism and named the
+  summary as the fix — but a message the user scrolls past is not a durable
+  control either. Fix: the `Why:` marker now carries the confidence level in
+  the Back field itself, so it is visible during review months later with no
+  new habit required. Marker table lives in `format-spec.md` (never restated —
+  same rule that governs column counts, and for the same reason). Rule 9
+  extended rather than a rule 17 added, per the maintenance-hygiene preference
+  for consolidation; supervisor item 1 extended rather than a new item, which
+  also avoids renumbering and the stale-cross-reference regressions that
+  followed the last two insertions. Marker/tag disagreement is high-severity on
+  both sides.
+  Also added the **corroboration pass** (`WebFetch`), the only pass in this
+  rulebook that checks whether a claim is *true* rather than whether it is
+  *marked*. It was proposed by the fourth red-team review and deferred on
+  2026-07-17 as "low value for a suspension-based, non-tag-filtering workflow"
+  — a rationale that was correct for the two tagging items it was bundled with
+  and wrong for this one, since corroboration is a verification mechanism, not
+  a tagging mechanism. It is on-request only and clustered by claim rather than
+  by card, which keeps the default cost at zero and a real run at a handful of
+  fetches instead of one per card.
+  ⚠️ **SUPERSEDED the same day — the pass is now default-on, not on-request.**
+  See the next entry. Preserved because the reasoning error is instructive: the
+  pass was correctly designed and then wired to a trigger that guaranteed it
+  would never fire. A contradicted claim routes into the
+  correction workflow rather than being quietly reworded; "couldn't establish"
+  is an expected outcome and never upgrades a marker.
+- 2026-07-19 — **Corroboration pass flipped from on-request to default-on**,
+  hours after being added. The user identified the flaw: the pass was the
+  remedy for "the user can't self-check unfamiliar material," but reaching it
+  required noticing an offer in a chat message — the same fire-once-and-scroll-
+  away channel whose unreliability motivated moving the flag out of the tag in
+  the first place. An opt-in safety control is invoked by someone who already
+  suspects a problem, which is precisely the person who doesn't need it. It now
+  runs at the end of generation before the deck is reported, with three cost
+  guards: cluster-by-claim rather than per-card, a stop-and-ask threshold above
+  8 clusters, and a per-deck "skip corroboration" opt-out that must be recorded
+  in the summary rather than silently honored. Also corrected this section's
+  intro, which still read "Neither runs automatically — the user asks for them"
+  and would have directly contradicted the new default one screen later, and
+  renumbered the pass's step list after the insertion produced two step 3s.
+- 2026-07-19 — Prompted by an `ankibro-red-team` review of the same day's three
+  changes, run before sharing these rulebooks publicly. Four fixes:
+  (1) **The corroboration pass's "contradicted" branch no longer auto-applies.**
+  It fed straight into the correction workflow, whose first step edits the card
+  — so a default-on pass could unilaterally rewrite a card the user had already
+  studied on the strength of one fetched page. Every prior trigger of that
+  workflow was a *human* reporting an error; this one was the agent's own
+  judgment, resting on the same self-assessment the rest of this rulebook
+  refuses to trust. It now proposes and waits, an explicit exception to the
+  standing auto-fix default (which covers mechanical rule violations, not
+  overruling clinical content). A failed or timed-out fetch is now explicitly
+  "couldn't establish" rather than undefined.
+  (2) **`corroborated::<year-month>` added.** A confirmed corroboration was
+  upgrading cards to the confirmed-attribution marker, which `format-spec.md`
+  defines as requiring a *user-supplied* reference — so "my professor's citation
+  list confirmed this" and "an agent found a web page" collapsed into the same
+  marker with no way to tell them apart afterward, on exactly the cards where
+  the difference matters most.
+  (3) The "Cross-deck verification passes" **heading** still said "(on request)"
+  while the paragraph under it said one pass runs automatically — the intro was
+  fixed earlier that day and the heading was missed.
+  (4) A total ordering was added to the cautionary marker rows, so ankibro and
+  the supervisor cannot disagree about which row is "stricter" on a card that
+  matches two.
+  Also updated `START-HERE.md`, which had gone stale against both of the day's
+  changes: it still described the superseded tag-based mechanism, and disclosed
+  nothing about the new automatic outbound web requests — a real omission for a
+  file whose whole premise is that the user need read nothing else.
+  One finding was **declined**: mirroring format-spec's Cloze-specific marker
+  rendering into supervisor item 1. Item 1 already directs the auditor to work
+  from the spec's table directly, and restating a note-type detail there would
+  reintroduce exactly the duplication that destroyed 42 rationales — the same
+  discipline the red team confirmed had otherwise held all day.
