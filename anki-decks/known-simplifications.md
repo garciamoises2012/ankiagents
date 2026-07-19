@@ -75,5 +75,20 @@ should be rare and deliberate.
   even though the fact of the indication itself is directly sourced from the
   lecture — only the bridged mechanistic "why" is contested).
 
+- **Epitope spreading in anti-GBM disease (Goodpasture syndrome)** — the standard
+  teaching narrative describes epitope spreading as an inflammation-driven process
+  that unfolds *during* active disease — basement membrane injury exposing
+  "cryptic" epitopes, progressively broadening the antibody response and
+  explaining relapses/atypical serology. The best available primary evidence
+  (Chen et al., serial serum sampling of 40 anti-GBM patients, CJASN 2013, PMID
+  23085731) found no augmentation of the epitope spectrum over the course of
+  active disease, and instead proposes that intramolecular epitope spreading
+  occurs mainly *before* clinical onset — broader epitope reactivity correlates
+  with more severe injury cross-sectionally, but does not appear to develop
+  progressively once disease is clinically active. Only one directly-on-point
+  study was found (no independent second source resolves the timing question),
+  so treat this as contested rather than settled in either direction. Added
+  2026-07-19 for the Goodpasture and Checkpoint-Inhibitor-GBM decks.
+
 <!-- Add new entries below as they are encountered. Keep each to: topic name —
      one line on what the common simplification is and why it's risky. -->

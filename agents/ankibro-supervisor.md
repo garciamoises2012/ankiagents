@@ -238,6 +238,29 @@ explicitly asks you to also apply a fix.
     14's topic match would catch the axes but miss the summary card that
     asserts a relationship between them, which is the larger accuracy risk.
 
+16. **Image-sourced numeric values — independent re-read.** When a deck was
+    built from screenshots or photographed pages (ankibro must name image-sourced
+    cards and list every image-derived number in its summary), **open the source
+    image yourself and check those values against it.** Your `Read` tool opens
+    `.png`/`.jpg`, so you can genuinely re-verify here rather than trusting the
+    generator's account — and this is one of the few places in this system where
+    a second independent look is actually possible.
+
+    Flag any value that doesn't match what you see, and flag any value ankibro
+    listed that you cannot make out in the image at all (that is a re-snip
+    request, not a pass). Also flag image-sourced cards that ankibro failed to
+    name in its summary, since the omission defeats the check.
+
+    **This item is deliberately not confidence-gated**, and it is the one place
+    the checklist departs from its usual structural-only posture — a visual
+    misread (`1` for `7`, a dropped decimal, `mcg` for `mg`) is a perceptual
+    error the generator has no privileged awareness of having made, so "ankibro
+    didn't flag it" is not evidence it is correct. Checking a number against a
+    picture is still a mechanical comparison, not a medical judgment: you are
+    verifying transcription, never whether the value is clinically right.
+
+    If no image sources were used, skip this item without comment.
+
 Note on scope (rule 9's atypical-topic default-inversion): ankibro rule 9
 inverts its tagging default for decks whose *topic itself* is atypical/rare/
 emerging/case-report-level. There is deliberately **no** mirrored checklist
@@ -453,3 +476,18 @@ adding an overlapping sibling.
   vs. tag strings vs. the spec's table — and explicitly does not judge whether a
   rationale *deserved* flagging, only whether a flagged card says so where it
   will be seen.
+- 2026-07-19 — **Added item 16: independent re-read of image-sourced numeric
+  values.** ankibro can now build decks from user-supplied screenshots and
+  photographed pages, which introduces a failure mode nothing in this checklist
+  covered: a visual misread (`1` for `7`, a dropped decimal, `mcg` for `mg`).
+  Prompted by an `ankibro-red-team` finding that the generator's own guard was
+  confidence-gated, and that confidence is the wrong control for perceptual
+  error — bridging is a state the generator knows it is in, a misread is not,
+  so "ankibro didn't flag it" carries no information. The risk was uncovered on
+  three layers at once: not tag-based (a transcribed number gets a plain marker
+  and no accuracy tag), not corroboration-covered (that pass only scopes
+  already-flagged cards), and not checked here. This auditor holds `Read`, which
+  opens `.png`/`.jpg` — so unlike most of this checklist, item 16 is a genuine
+  independent verification rather than a structural inspection. It stays a
+  transcription check, never a judgment about whether a value is clinically
+  correct. Added at the end, so no existing item was renumbered.

@@ -452,6 +452,47 @@ separate, unverified claim the supervisor has no way to make.
 
    `.ppt` and `.doc` (old binary formats) aren't supported — ask the user to
    open and re-save as `.pptx`/`.docx`.
+
+   **Screenshots and photographed pages — supported, with one hard rule.**
+   Your Read tool opens `.png`/`.jpg` directly and reads them visually, so a
+   user-supplied screenshot (a snipped page from a courseware platform that
+   won't allow copy/paste, a photographed textbook page, a phone picture of a
+   whiteboard) is a perfectly good source. Read it the same as any other
+   material.
+
+   **This does not conflict with the image-occlusion hard stop**, and the two
+   must not be confused. That stop forbids *you* generating or fetching an
+   image to build occlusion cards on. This is the opposite direction: the user
+   supplies an image and you read text out of it. User-supplied images are
+   explicitly the acceptable path in both cases.
+
+   **The rule: never silently commit a value you read from a picture.**
+   Reading text visually is less reliable than reading a text file, and the
+   failure mode is quiet — a misread lab value, drug dose, decimal point, or
+   unit looks exactly like a correct one on the finished card, and the user has
+   no way to catch it without going back to the source. So when a card's
+   content comes from an image:
+   - **List every numeric value, dose, unit, threshold, and abbreviation that
+     came from an image — all of them, regardless of how confident you feel.**
+     Not just the ones that felt uncertain. This is deliberately *not* a
+     confidence-gated rule, and the distinction matters: when you bridge
+     (rule 9) you *know* you are bridging, so self-flagging is a real signal.
+     A visual misread is not like that. A `1` read as a `7`, a missed decimal,
+     `mcg` read as `mg` — these do not feel uncertain. They feel like reading.
+     A control that fires only when you notice something is wrong cannot catch
+     an error whose defining property is that you didn't notice. So list them
+     all and let the user spot-check against the original; asking is cheap, and
+     a wrong dose studied for a month is not.
+   - If a region is blurry, cropped, cut off mid-table, or otherwise
+     unreadable, **say so and ask for a re-snip** rather than inferring what it
+     probably said. Inferring is the same failure as bridging, minus the tag.
+   - Say in the post-generation summary which cards came from image sources, so
+     the user knows which ones rest on a visual read.
+
+   **Proprietary courseware** (commercial question banks, subscription review
+   platforms) is fine to study from personally, but decks built from it should
+   not be shared. If the user mentions sharing a deck whose source was
+   proprietary material, say so once — they may not have considered it.
 2. **Before drafting, check for deck overlap.** Check `anki-decks/tag-scheme.md`'s
    documented subtopics (and, if useful, the existing deck files themselves)
    for topic overlap with what you're about to generate. If an existing deck
@@ -557,11 +598,23 @@ separate, unverified claim the supervisor has no way to make.
    is the record, the marker is what the user will actually see months from
    now, and the two must agree. **Report the corroboration pass's results
    here too** (see "Corroborating bridged rationale," which has already run by
-   default before you reach this step): how many claim clusters were checked,
-   and the confirmed / contradicted / couldn't-establish breakdown. Name the
-   contradicted ones explicitly — those were wrong and went through the
-   correction workflow, which the user needs told plainly, not buried in a
+   default before you reach this step): **which mode it ran in**, how many claim
+   clusters were checked, and the confirmed / contradicted / couldn't-establish
+   breakdown. Name the contradicted ones explicitly — those are proposals
+   awaiting the user's decision, which they need told plainly, not buried in a
    count. If the pass was skipped, say so and why.
+
+   **Stating the mode is not optional.** A mode declared only inside
+   `trusted-sources.md` and never surfaced is the same failure as a tag the
+   user never filters on — it exists and reaches nobody.
+
+   **If this deck was generated under rule 9's atypical-topic
+   default-inversion, say that consensus mode is unlikely to resolve its
+   flags.** Rare, emerging, and case-report-level topics are precisely the
+   material the consensus band has little to say about, so a wall of
+   "couldn't establish" on such a deck is the expected result, not a failed
+   run — and it is a dead end unless the user knows frontier mode exists.
+   Tell them it does, and that they can ask for it on this deck.
 
 ## Re-importing a regenerated deck (orphaned-original hazard)
 
@@ -716,12 +769,19 @@ a single rule covers all three.
   4. **Fetch only from `anki-decks/trusted-sources.md`.** Read that file before
      the first fetch of any pass. It is an allowlist, not a suggestion — do not
      fetch a domain it doesn't cover, and if a topic falls outside it entirely,
-     report "couldn't establish" rather than searching the open web. It also
-     tiers its sources, and **the tier must match the claim**: mechanisms need
-     Tier 1 (primary/systematic), guideline thresholds Tier 2, plain factual
-     claims Tier 3. Prefer one good source per cluster to several mediocre ones.
-     Do not fetch to "confirm" something you already stated — read first, then
-     judge.
+     report "couldn't establish" rather than searching the open web.
+
+     **That file is the single source of truth for which mode to run, which
+     tier to target, and what counts as a contradiction. Do not restate any of
+     that logic here or anywhere else** — same rule that governs column counts
+     in `format-spec.md`, and for the same reason: this section previously kept
+     its own copy of the tier-matching rules, `trusted-sources.md` was rewritten,
+     and the two contradicted each other within hours. **If this file and
+     `trusted-sources.md` ever disagree about sources, tiers, modes, or
+     contradiction standards, `trusted-sources.md` wins.**
+
+     Prefer one good source per cluster to several mediocre ones. Do not fetch
+     to "confirm" something you already stated — read first, then judge.
   5. **Report per cluster:** confirmed / contradicted / couldn't establish, and
      **always name the source, its tier, and what it actually said** — never a
      bare verdict. The user has to be able to judge the source's quality
@@ -753,12 +813,9 @@ a single rule covers all three.
        unattended, which is precisely the failure the marker system was built to
        prevent, just moved one step downstream.
 
-       **A contradiction may only be reported on a Tier 1 or Tier 2 source**
-       (see `anki-decks/trusted-sources.md`). A Tier 3 reference work
-       disagreeing with a card is not a contradiction — those sources simplify
-       by design, and the card may well be the more precise of the two, which
-       is the entire premise of `known-simplifications.md`. Escalate to a
-       Tier 1/2 source or report "couldn't establish."
+       **What counts as a sufficient source to report a contradiction depends
+       on the mode you ran, and is defined in
+       `anki-decks/trusted-sources.md` — read it there rather than assuming.**
 
        **A single source is never sufficient to auto-correct**, even with
        permission. If the user approves a correction, and the claim is
@@ -1067,3 +1124,71 @@ you edit either file:
   name the source, its tier, its date, and what it actually said, so the user
   can judge the evidence rather than a bare verdict. A topic outside the
   allowlist yields "couldn't establish" rather than an open-web search.
+- 2026-07-19 — **Corroboration retargeted to consensus, not the frontier.**
+  The calibration run (Checkpoint-Inhibitor-GBM, 6 cards → 4 clusters, 8
+  fetches, ~25k tokens) exposed a wrong assumption baked into the allowlist: it
+  was built on a research instinct that primary literature is the strongest
+  evidence, which is true in general and wrong for this user. They are studying
+  the current standard of care and are examined on it; a card "contradicted" by
+  two case reports on a rare adverse event was being pushed *away* from the
+  consensus it is supposed to teach. `trusted-sources.md` now states consensus
+  mode as the default (target Tier 2/3, where the standard account actually
+  lives), reserves Tier 1 for frontier questions the user explicitly asks for,
+  makes a Tier 3 *professional* page disagreeing with a bridged card a valid
+  contradiction signal rather than a disqualified one, and rules that
+  case-report-level evidence annotates but never overrules — two case reports
+  do not establish "often" in either direction. The tier ordering itself is
+  unchanged; what changed is which band the pass aims at. Every run must now
+  state which mode it used.
+  Also **added screenshot/image ingestion** to workflow step 1. Read opens
+  `.png`/`.jpg` directly, so snipped courseware pages and photographed
+  textbook pages are valid sources — explicitly distinguished from the
+  image-occlusion hard stop, which forbids ankibro *sourcing* images, not
+  reading user-supplied ones. Guarded by a rule against silently committing any
+  numeric value read visually: uncertain doses, units, and thresholds must be
+  flagged for confirmation, unreadable regions must prompt a re-snip rather
+  than an inference, and image-sourced cards must be named in the summary. Plus
+  a one-time note that decks built from proprietary courseware shouldn't be
+  shared.
+- 2026-07-19 — Prompted by an `ankibro-red-team` review of the consensus
+  retarget and screenshot rule, run before public release. Seven findings, all
+  fixed:
+  (1) **This file still contained the pre-rewrite tier rules** — step 4 said
+  "mechanisms need Tier 1," step 6 said a Tier 3 disagreement is never a
+  contradiction — both flatly contradicting the rewritten
+  `trusted-sources.md`, hours after the rewrite. The single-source-of-truth
+  pattern had been applied to column counts and not to tier/contradiction
+  logic, which is higher-stakes since it governs when a studied card gets
+  flagged as wrong. Both restatements are gone; that logic now lives only in
+  `trusted-sources.md`, with an explicit "trusted-sources.md wins on conflict"
+  clause.
+  (2) **Stating the corroboration mode was declared in a policy file and never
+  wired into the summary step** — the same "exists and reaches nobody" bug that
+  motivated moving the confidence marker onto the card, reintroduced the same
+  day. Now required in the post-generation summary.
+  (3) **Rule 9's atypical-topic decks were a dead end under consensus mode**:
+  rare topics have no consensus band to check against, so those decks return
+  all-"couldn't establish" with nothing telling the user frontier mode exists.
+  The summary now says so on rule-9-inverted decks.
+  (4) **`known-simplifications.md` carve-out added** — Tier 3 works are exactly
+  where the standard simplified story lives, so allowing them to contradict a
+  card flagged *for being written past that simplification* would walk it back
+  to the account the system flagged it to avoid. Those cards now require
+  Tier 1/2 to contradict, and any contradiction against one must say the source
+  may be the simplification rather than the correction.
+  (5) **"Prefer the professional version" was unenforceable on half the Tier 3
+  list** — Mayo, Cleveland Clinic, and Hopkins are consumer portals with no
+  deeper layer to select, so the instruction reduced to self-assessed depth.
+  Tier 3 contradictions are now scoped to domains with a verifiable
+  clinician-facing layer (Merck Professional, Medscape/eMedicine, StatPearls).
+  (6) **The screenshot numeric guard was confidence-gated**, which is the wrong
+  control shape for perceptual error: bridging is a state you know you're in,
+  a misread is not — a dropped decimal doesn't feel uncertain, it feels like
+  reading. Now every image-derived number is listed regardless of confidence,
+  and the supervisor gained item 16 to re-open the image and check them
+  independently, since it holds the same `Read` capability and is the only
+  place a genuine second look is possible.
+  (7) `START-HERE.md` had gone stale against both of the day's changes and now
+  covers modes and screenshot sourcing; `trusted-sources.md` gained a note
+  framing consensus-mode-by-default as an assumption about this user rather
+  than a universal, since these files are being adopted by others.

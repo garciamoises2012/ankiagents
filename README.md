@@ -31,7 +31,18 @@ pip install pypdf python-pptx python-docx
 
 ---
 
-## Setup (about 10 minutes)
+## Setup (budget an hour if this is your first time with Claude Code)
+
+The steps themselves are short. What takes the time is the surrounding stuff:
+installing Python and its three packages if you don't have them, finding your
+`.claude` folder, opening Anki to transcribe your real deck names, and getting
+Claude Code started in the right directory. If you've used Claude Code before,
+15 minutes. If you haven't, give yourself an hour and don't rush the deck-names
+step — it's the one that causes silent problems later.
+
+**The Python install is strongly recommended, not optional in practice.** Without
+it you can only feed the agent text you paste in by hand. With it, you can point
+it at a lecture PowerPoint or a PDF, which is the entire point for most people.
 
 ### 1. Put the agents where Claude Code looks for them
 
