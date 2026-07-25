@@ -26,7 +26,10 @@ note of what it covers.
   `thyroiditis`.
 - `immunology` — immune mechanism content. `hypersensitivity`, `complement`,
   `t-cells`, `checkpoint-inhibitors`.
-- `pulm` — pulmonary/respiratory. `anti-gbm`, `pneumonitis`.
+- `pulm` — pulmonary/respiratory. `anti-gbm`, `pneumonitis`, and a
+  disease-entity example at three levels: `sarcoidosis::granuloma-mechanism`,
+  `::etiology`, `::pulmonary-involvement`, `::hypercalcemia`, `::ace`,
+  `::extrapulmonary`, `::diagnosis`, `::treatment`, `::nursing-management`.
 - `anaphylaxis` — kept as its own top-level domain (not nested under
   `immunology`) since it spans multiple organ systems on its own. `diagnosis`,
   `assessment::skin`, `assessment::respiratory`, `assessment::cardiovascular`,
@@ -35,7 +38,10 @@ note of what it covers.
 - `neuro` — neurology, including the cell-biology/mechanism content underlying
   neurologic disease rather than only clinical disease entities. `parkinsons`,
   `huntingtons`, `axonal-transport` (further split into
-  `axonal-transport::motor-proteins`, `::maintenance`, `::clinical`).
+  `axonal-transport::motor-proteins`, `::maintenance`, `::clinical`), and
+  `myasthenia-gravis` (a disease-entity example, split into
+  `::pathophysiology`, `::clinical-features`, `::diagnosis`, `::crisis`,
+  `::treatment`).
 - `oncology` — cancer care. `screening`, `staging`, `complications`,
   `epidemiology`, `research`, `biomarkers`, `prevention`, `diagnosis`.
 - `pharmacology` — drug mechanism content that isn't specific to one organ
@@ -50,10 +56,10 @@ note of what it covers.
   `plasmapheresis`, `hormone-replacement`.
 - `nursing` — nursing process/practice content that's domain-agnostic.
   `priority`, `process`, `functional-health-patterns`, `health-promotion`,
-  `multidisciplinary`.
+  `multidisciplinary`, `discharge-planning`.
 - `psychosocial` — cross-cutting mental health/coping content not tied to a
   specific psychiatric disease entity (general coping mechanisms, client
-  autonomy in communication). `depression`, `autonomy`. Kept distinct from
+  autonomy in communication). `depression`, `autonomy`, `pain-coping`. Kept distinct from
   `psych` below: `psychosocial` is the cross-cutting coping/communication angle,
   `psych` is the disease-entity content itself. A card can carry both.
 - `psych` — psychiatric disease-entity content (diagnostic criteria, clinical
@@ -76,7 +82,17 @@ note of what it covers.
   content, similar in spirit to `rheum`). Uses three-level tags where the disease
   itself needs its own segment before the topic split, e.g.
   `musculoskeletal::osteoporosis::risk-factors`, `::physiology`,
-  `::nursing-management`.
+  `::nursing-management`, `::fracture-leverage`.
+- `id` — infectious disease, another disease-entity domain (same spirit as
+  `rheum`/`musculoskeletal`). `tick-borne`, `staging`, `diagnosis`,
+  `chronic-symptoms`, `patient-education`, `psychosocial` (scoped under `id`
+  rather than reaching for the top-level `psychosocial` domain, since it's
+  specific to this disease's body-image/support-system impact).
+- `sdoh` — social determinants of health: structural/upstream factors
+  (socioeconomic status, access to care, the "social gradient"), health-equity
+  framing, and the multi-level response they require. Kept distinct from
+  `psychosocial`, which covers individual-level coping rather than the
+  structural/population-level side. `equity`.
 - `case` — meta-tag for case-study application cards (paired with a domain tag,
   e.g. `renal::prerenal case::application`).
 - `related` — cross-deck reference meta-tag, used when a card in one deck is

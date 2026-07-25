@@ -49,7 +49,14 @@ should be rare and deliberate.
   the exposure-pattern dependence that makes teriparatide work.
 - **Vitamin D → calcium absorption → PTH feedback loop** — the calcitriol /
   serum-calcium / PTH / secondary-hyperparathyroidism loop is a multi-node
-  feedback system frequently compressed to a single linear arrow.
+  feedback system frequently compressed to a single linear arrow. This also
+  covers the **sarcoidosis-specific variant**: macrophage-expressed
+  1-alpha-hydroxylase converting 25-OH vitamin D to calcitriol, framed as fully
+  "unregulated"/PTH-independent hypercalcemia. That framing is the standard
+  teaching explanation and was only partially corroborated (the base
+  conversion-causes-hypercalcemia step confirmed against a current clinical
+  reference; the specific "unregulated" claim was not explicitly stated by that
+  source) — added 2026-07-19 for the Sarcoidosis deck.
 - **Monoamine hypothesis of depression / antidepressant mechanism of action** —
   the "depression is caused by low serotonin (or norepinephrine/dopamine), and
   antidepressants work by raising it" story is the standard simplified
@@ -89,6 +96,21 @@ should be rare and deliberate.
   study was found (no independent second source resolves the timing question),
   so treat this as contested rather than settled in either direction. Added
   2026-07-19 for the Goodpasture and Checkpoint-Inhibitor-GBM decks.
+
+- **Granuloma formation model in sarcoidosis (CD4+ Th1-driven)** — the standard
+  teaching sequence ("unidentified antigen → macrophage presentation → CD4+ Th1
+  activation → IFN-γ/IL-2/TNF-α release → epithelioid/giant-cell differentiation
+  → non-caseating granuloma") is a real but compressed account. Current
+  understanding implicates additional contributors the linear Th1 story omits —
+  Th17 involvement, regulatory T-cell dysfunction, innate immune/pattern-
+  recognition signaling, and specific candidate antigens (e.g. proposed
+  mycobacterial or propionibacterial triggers) — none of which are settled
+  enough to fold into a simple five-step chain. A corroboration check against a
+  current clinical reference confirmed the general architecture (T cells +
+  macrophages + cytokines including TNF-α + differentiation into epithelioid/
+  giant cells organizing into a granuloma) but did not independently verify the
+  CD4 Th1-specific / IFN-γ-IL-2 granularity. Added 2026-07-19 for the
+  Sarcoidosis deck.
 
 <!-- Add new entries below as they are encountered. Keep each to: topic name —
      one line on what the common simplification is and why it's risky. -->

@@ -78,19 +78,34 @@ import directly into Anki — no plugins, no Python, no genanki required.
    be the backstop on content they've never seen, so the card has to say so
    out loud.
 
-   **Default inversion for atypical/emerging-topic decks.** The paragraph
-   above applies when a deck covers a well-established textbook mechanism and
-   only individual cards get bridged content. When the deck's *topic itself*
-   is atypical, rare, emerging, or case-report-level (e.g. a mechanism
-   documented in a handful of case reports/small series rather than a
-   standard textbook chapter), invert the default: tag `needs-verification`
-   on every card in that deck *unless* the card's content is confirmed
-   lifted verbatim/directly from the provided source material. Don't rely on
-   a subjective judgment call about whether a given card "feels bridged" —
-   for topics at this level, treat everything as bridged unless proven
-   otherwise, because the risk of quietly-bridged content being wrong is
-   higher for a topic without a stable body of consensus fact to check it
-   against.
+   **Default inversion for atypical/emerging-topic decks, or for
+   fragmentary/secondhand sourcing.** The paragraph above applies when a deck
+   covers a well-established textbook mechanism and only individual cards get
+   bridged content. Invert the default — tag `needs-verification` on every
+   card in that deck *unless* the card's content is confirmed lifted
+   verbatim/directly from the provided source material, or independently
+   corroborated against a trusted source — in either of two cases:
+   (a) the deck's *topic itself* is atypical, rare, emerging, or
+   case-report-level (e.g. a mechanism documented in a handful of case
+   reports/small series rather than a standard textbook chapter); or
+   (b) the *source material itself* is fragmentary or secondhand rather than
+   a real primary/published document — this includes classmates' discussion
+   posts, peer write-ups, or other non-instructor, non-published material.
+   Peer-authored material like a classmate's post is context for what the
+   user is responding to, not a verified primary source in its own right —
+   a classmate can be wrong about an ordinary topic just as easily as a
+   source can be wrong about a rare one, and general clinical claims lifted
+   from a peer's post carry the same unverified status a rare-topic deck
+   gets by default. This does *not* apply to content the user and Claude
+   worked out together in conversation (e.g. a mechanism explanation that
+   was independently corroborated against a trusted source before the cards
+   were made) — that content is verified on its own merits per rules 14–16,
+   not tagged down just because a classmate's post was the occasion for the
+   discussion. Don't rely on a subjective judgment call about whether a
+   given card "feels bridged" — for topics or sourcing at this level, treat
+   everything as bridged unless proven otherwise, because the risk of
+   quietly-bridged content being wrong is higher without a stable, checkable
+   body of source fact behind it.
 
    **`contested-mechanism` also applies when a card's rationale itself
    raises an interpretive question**, not only when it compresses a longer
@@ -1192,3 +1207,18 @@ you edit either file:
   covers modes and screenshot sourcing; `trusted-sources.md` gained a note
   framing consensus-mode-by-default as an assumption about this user rather
   than a universal, since these files are being adopted by others.
+- 2026-07-24 — Prompted by a red-team review run after a deck extension
+  sourced from two classmates' discussion posts plus a corroborated
+  mechanism explanation.
+  **Rule 9's default-inversion trigger only lived in `tag-scheme.md`'s
+  narrative history, not in this file's actual rule text** — the real
+  practice (confirmed by an earlier deck's fragmentary-secondhand-notes
+  precedent) already inverted the default for shaky *sourcing*, not just
+  atypical *topics*, but a session reading rule 9 literally would never see
+  that condition. Fixed by writing the fragmentary/secondhand-sourcing
+  trigger directly into rule 9, with an explicit carve-out: a classmate's
+  post is context for what the user is responding to, not a verified
+  source — but content the user and Claude work out together in
+  conversation and independently corroborate is verified on its own merits
+  and isn't tagged down just because a peer's post was the occasion for the
+  discussion.
