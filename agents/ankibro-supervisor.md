@@ -118,6 +118,28 @@ explicitly asks you to also apply a fix.
    renders correctly today because of a separate `!important` override already
    applied elsewhere; new cards should rely on the class's own styling instead
    of re-adding inline color overrides.
+
+   **Evaluate every inline `color` against the CARD's background, never against
+   an inline `background-color` on the same element.** This is a hard rule, not
+   a judgment call. **AnkiWeb honors inline `color` but drops inline
+   `background-color`**, so a light `color` paired with a dark inline background
+   renders as invisible light-on-white there even though the desktop app shows
+   it correctly. Do **not** clear a light-text finding on the grounds that the
+   element sets its own dark background — that pairing *is* the violation. Flag
+   at high severity any inline light `color` (white, `#fff`, `rgb(255,255,255)`,
+   or any near-white value) on body content, regardless of accompanying
+   background. Verified against a real collection on 2026-07-25: three question
+   stems styled exactly this way were invisible on AnkiWeb and readable only by
+   click-dragging to select them.
+
+   Flag the mirror case too: a hardcoded *dark* inline colour (e.g.
+   `style="color:#555"`) in a field **or in a card template**, which beats the
+   note type's `.nightMode` CSS (inline wins unless the rule uses `!important`)
+   and goes invisible in night mode. Card templates are in scope for this check,
+   not just note fields — a front template carried exactly this bug across 62
+   notes and was invisible to a fields-only audit. The correct fix in both
+   directions is to remove the inline colour so text inherits the theme, or to
+   move it into the note type's CSS with a `.nightMode`-scoped counterpart.
 7. **Self-contained, de-identified cards (standard for every deck).** This
    applies regardless of whether the user has said the deck is for sharing —
    flag any card whose question stem assumes familiarity with a specific named
@@ -491,3 +513,18 @@ adding an overlapping sibling.
   independent verification rather than a structural inspection. It stays a
   transcription check, never a judgment about whether a value is clinically
   correct. Added at the end, so no existing item was renumbered.
+
+- 2026-07-25 — **Item 6 gained an explicit anti-clearing rule after the auditor's
+  own reasoning cleared a real bug.** Scanning a live collection for text
+  invisible in light mode, a light-text finding on three question stems was
+  dismissed because the same element set an inline dark `background-color` —
+  i.e. the check reasoned the pairing was self-correcting. It is not:
+  **AnkiWeb drops inline `background-color` while honoring inline `color`**, so
+  those cards rendered white-on-white and were invisible in the place the user
+  actually reviews. Item 6 now requires evaluating every inline colour against
+  the *card's* background and forbids clearing a light-text finding on the
+  strength of an inline background, since that pairing is the violation itself.
+  Item 6 also gained the mirror case (hardcoded dark inline colour beating
+  `.nightMode` CSS) and, importantly, **extended scope to card templates** — a
+  front template carried that bug across 62 notes and was invisible to a
+  fields-only audit. No item was renumbered.

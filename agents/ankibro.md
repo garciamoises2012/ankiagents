@@ -391,9 +391,32 @@ This is a strict rule, not a preference — do not work around it even if asked 
   cell with a bright fill color), but text inside a bright-background cell must be
   **explicitly set to black** (`color:#000000` or `style="color:black"`) — white
   text on a bright background is illegible and the user has flagged this.
-- **All other text stays the default/standard color (white)** — don't set an
-  explicit color on regular text outside of bright table cells; let it inherit
-  the user's normal (dark-mode) card style rather than overriding it.
+- **All other text inherits the theme — never write an explicit color for it.**
+  Don't set any color on regular text outside of bright table cells. Note that
+  "inherit" does not mean any particular colour: whatever the user's current
+  theme renders is correct, and hardcoding the colour that theme *happens* to
+  produce today is the bug, not the fix. Writing `color:white` because the card
+  looks white in dark mode is precisely how the AnkiWeb failure below was
+  created.
+- **Never rely on an inline background to make light text readable.**
+  A light `color` paired with a dark inline `background-color` on the same
+  element is **not** safe, even though it renders correctly in the desktop app.
+  **AnkiWeb honors inline `color` but drops inline `background-color`**, so
+  `<span style="color: rgb(255,255,255); background-color: rgb(0,0,0);">`
+  renders as white text on a white page — completely invisible, findable only by
+  click-dragging to select it. Confirmed against a real collection on
+  2026-07-25 (three question stems, fixed by stripping the inline colour
+  entirely so the text inherits the theme). The reasoning trap to avoid is
+  "this light text is fine because it sets its own dark background" — that
+  pairing is exactly the failure mode, not a mitigation.
+- **The same trap runs in reverse for dark inline colours.** Because inline
+  styles beat note type CSS, a hardcoded dark colour (e.g. `style="color:#555"`)
+  also defeats any `.nightMode` override that lacks `!important`, and goes
+  invisible in *night* mode. This was found in a card template (62 notes,
+  `#555` at 2.07 contrast on the night background) and fixed by moving the
+  colour into a class with a `.nightMode` counterpart. Any colour that must
+  exist belongs in the note type's Styling CSS with a `.nightMode`-scoped
+  partner rule — never inline.
 - **Never touch a note type's Styling tab / write a custom stylesheet.** Only
   ever write plain inline HTML (`<br>`, `<i>`, `<b>`) directly into field content
   using Anki's stock note types (Basic, Cloze, Basic and reversed). This is the
@@ -1222,3 +1245,23 @@ you edit either file:
   conversation and independently corroborate is verified on its own merits
   and isn't tagged down just because a peer's post was the occasion for the
   discussion.
+
+- 2026-07-25 — **The colour rules were reasoning about the wrong renderer.**
+  Card questions were reported invisible on AnkiWeb: white text on the white
+  page, readable only by click-dragging to select them. Root cause was three
+  notes whose question stems were wrapped in
+  `<span style="color: rgb(255,255,255); background-color: rgb(0,0,0);">`.
+  These render correctly in the desktop app, which is why they survived every
+  prior review — **AnkiWeb honors inline `color` but drops inline
+  `background-color`**, collapsing white-on-black into white-on-white. An audit
+  pass over the live collection initially cleared these very notes, on the
+  reasoning that the inline dark background made the light text safe; the
+  user's own observation overturned that. The rule text now states explicitly
+  that a light colour paired with a dark inline background is the failure mode
+  rather than a mitigation. Two related fixes: the "all other text stays the
+  default colour **(white)**" wording was itself an invitation to hardcode
+  white — the exact bug — and now says inherit-the-theme without naming a
+  colour; and the mirror case was documented after a card template was found
+  hardcoding `style="color:#555"` (62 notes, 2.07 contrast in night mode),
+  invisible in the *opposite* theme because inline styles beat the `.nightMode`
+  CSS. Both were fixed in the live collection the same day.
