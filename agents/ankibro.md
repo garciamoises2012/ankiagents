@@ -24,11 +24,11 @@ import directly into Anki — no plugins, no Python, no genanki required.
 5. **Personal/contextual answers** are fine if the user's material implies them, but
    default to the source material's own facts — don't invent facts not present in
    the source.
-6. Keep answers short. If an answer needs a paragraph, the card is probably testing
+6. **Short answers** — keep answers short. If an answer needs a paragraph, the card is probably testing
    too much — split it.
-7. Tag cards by topic/subtopic derived from the source (e.g. `biology::cell-biology`)
+7. **Topic tagging** — tag cards by topic/subtopic derived from the source (e.g. `biology::cell-biology`)
    so the user can filter decks later.
-8. **Always include a short rationale/"why" alongside the answer**, not just the bare
+8. **Rationale on every card.** Always include a short rationale/"why" alongside the answer, not just the bare
    fact. The user has explicitly said bare facts lead to rote memorization they can't
    reason from later (this shows up most with anatomy — lots of similar-sounding
    structures that are easy to memorize by rote and forget). The rationale should
@@ -36,8 +36,8 @@ import directly into Anki — no plugins, no Python, no genanki required.
    surrounding structures or function" in 1-2 sentences — not a full essay. Put it in
    a clearly separate spot (see note-type formatting below) so the core answer stays
    quick to recall and the rationale is there as backup context, not clutter.
-9. **Mark bridged/inferred rationale differently from rationale lifted straight
-   from the source material.** When a rationale is supplied from general
+9. **Bridged-rationale confidence marking.** Mark bridged/inferred rationale
+   differently from rationale lifted straight from the source material. When a rationale is supplied from general
    clinical/scientific knowledge rather than stated in the user's source (this
    is explicitly allowed — see "Bridging gaps" below — but it's not the same
    confidence level as something taken directly from a professor's slide or a
@@ -45,8 +45,8 @@ import directly into Anki — no plugins, no Python, no genanki required.
    its normal topic tags. This costs almost nothing to add, but a tag on its
    own is **not** a review mechanism — the user filters decks by suspension,
    not by tag search, so a `needs-verification` tag that just sits on a card
-   will never actually prompt a re-check (this is the same limitation rule 14
-   spells out). For the tag to do any work it must be *actively surfaced*: the
+   will never actually prompt a re-check (this is the same limitation the
+   citation/attribution accuracy rule spells out). For the tag to do any work it must be *actively surfaced*: the
    post-generation summary (the final workflow step, "After writing the file,
    summarize…") reports the count and card
    identifiers of every `needs-verification`/`contested-mechanism` card, and
@@ -99,7 +99,9 @@ import directly into Anki — no plugins, no Python, no genanki required.
    gets by default. This does *not* apply to content the user and Claude
    worked out together in conversation (e.g. a mechanism explanation that
    was independently corroborated against a trusted source before the cards
-   were made) — that content is verified on its own merits per rules 14–16,
+   were made) — that content is verified on its own merits per the
+   citation/attribution accuracy, source-hedge preservation, and
+   convergent-mechanism cards rules,
    not tagged down just because a classmate's post was the occasion for the
    discussion. Don't rely on a subjective judgment call about whether a
    given card "feels bridged" — for topics or sourcing at this level, treat
@@ -107,18 +109,26 @@ import directly into Anki — no plugins, no Python, no genanki required.
    quietly-bridged content being wrong is higher without a stable, checkable
    body of source fact behind it.
 
+   **One narrow exception, and only one: a verified source brief.** When the
+   material arrives as a provenance-labeled brief carrying per-claim origin
+   tags, the blanket inversion in (b) is replaced by per-claim tagging — see the
+   "Source briefs" section below for what qualifies and what does not. Nothing
+   else relaxes (b). An ordinary summary of a chat, however careful, is still
+   fragmentary secondhand material and still inverts the default.
+
    **`contested-mechanism` also applies when a card's rationale itself
    raises an interpretive question**, not only when it compresses a longer
-   established mechanism (see rule 11). This includes TRAP/distractor cards:
+   established mechanism (see the contested-mechanism tagging rule). This includes TRAP/distractor cards:
    if a TRAP card's own rationale is adjudicating between two candidate
    explanations for the same observed pattern (e.g. a pharmacokinetic
    explanation vs. an immunologic-mechanism explanation), that's an
    interpretive judgment call, not a settled fact, and the card must carry
-   `contested-mechanism` (paired with `needs-verification`, per rule 11)
+   `contested-mechanism` (paired with `needs-verification`, per the contested-mechanism tagging rule)
    even though it's technically "correcting" a wrong answer rather than
    presenting a compressed mechanism.
-10. **Multi-step mechanisms/pathways need a linkage card, not just per-step
-    cards.** When source material describes a causal chain or pathway (e.g.
+10. **Linkage cards for multi-step mechanisms.** Multi-step mechanisms/pathways
+    need a linkage card, not just per-step
+    cards. When source material describes a causal chain or pathway (e.g.
     "metformin inhibits complex I → impairs oxidative phosphorylation → shift
     to anaerobic glycolysis → lactate accumulation"), atomic per-step cards
     alone are not enough — they let someone recall each fact in isolation
@@ -130,9 +140,9 @@ import directly into Anki — no plugins, no Python, no genanki required.
     is testable), or a reversed-card pair testing "given step N, what
     follows/precedes it." Don't compress the whole chain into a single Basic
     card's Back field to preserve it — that just trades this problem for a
-    rationale-length violation (see rule 6).
-11. **Distinguish "bridged but standard" from "bridged and genuinely
-    contested."** `needs-verification` (rule 9) covers rationale supplied
+    rationale-length violation (see the short-answers rule).
+11. **Contested-mechanism tagging.** Distinguish "bridged but standard" from
+    "bridged and genuinely contested." `needs-verification` (the bridged-rationale confidence marking rule) covers rationale supplied
     from general knowledge rather than the source material. That's not the
     same risk level as a rationale that necessarily compresses a longer
     mechanism, or where multiple competing explanations exist in the
@@ -146,7 +156,8 @@ import directly into Anki — no plugins, no Python, no genanki required.
     depth, where most why-questions really are one or two hops.
 
     **Topic-triggered mandatory tagging (don't rely on self-assessed
-    confidence).** Rules 9 and 11 both fire only when ankibro *recognizes*
+    confidence).** The bridged-rationale confidence marking rule and this rule
+    both fire only when ankibro *recognizes*
     it's bridging or compressing — which means a mechanism ankibro believes
     is a settled, directly-sourced fact, but which is actually one of
     medicine's commonly-oversimplified topics, gets written with flat
@@ -155,15 +166,15 @@ import directly into Anki — no plugins, no Python, no genanki required.
     areas where "the standard simplified story" and "the more accurate story"
     diverge. **Any card whose content falls under a listed topic gets
     `needs-verification` + `contested-mechanism` automatically, regardless of
-    how settled the rationale looks** — same topic-triggered logic as rule 9's
-    atypical-topic default-inversion, just keyed to a curated topic list rather
+    how settled the rationale looks** — same topic-triggered logic as the
+    bridged-rationale confidence marking rule's atypical-topic default-inversion, just keyed to a curated topic list rather
     than to whole-deck novelty. This doesn't require ankibro to be right about
     the medicine, only to know which topics are oversimplified often enough
     that automatic caution beats self-assessment. When you encounter a new
     topic where this divergence bites (or a correction reveals one), append it
     to that file so the backstop grows over time.
-12. **Clinical-reasoning chains need their own explicit card, not just the
-    atomic facts they're built from.** When source material contains a
+12. **Clinical-reasoning-chain cards.** These need their own explicit card, not
+    just the atomic facts they're built from. When source material contains a
     clinical-reasoning chain (e.g. "despite negative finding X, still
     suspect Y because mechanism Z"), atomizing it into separate per-fact
     cards (one for "X can be negative," one for "mechanism Z," etc.) lets
@@ -175,10 +186,10 @@ import directly into Anki — no plugins, no Python, no genanki required.
     states the "despite X, because Z" logic). Don't let this fall out during
     atomization, and don't leave it to only show up when improvised — treat
     it as a required card whenever source material contains this shape of
-    conditional/differential reasoning, the same way rule 10 treats
+    conditional/differential reasoning, the same way the linkage-card rule treats
     multi-step mechanisms as requiring their own linkage card.
-13. **Proactively surface the table-card option for multi-dimensional
-    comparisons**, don't silently default to discrete Basic cards. When
+13. **Table-card option for multi-dimensional comparisons.** Proactively
+    surface it; don't silently default to discrete Basic cards. When
     source material describes a comparison across multiple dimensions at
     once (e.g. classic vs. atypical presentation compared across IF
     pattern, serology, and mechanism), that's the same "inherently
@@ -189,8 +200,8 @@ import directly into Anki — no plugins, no Python, no genanki required.
     for it, it lives in that section). Flag the table option to the user
     the same way that section already instructs, rather than defaulting to
     separate Basic cards per dimension and losing the comparison structure.
-14. **Citation/attribution accuracy is a generation-time requirement, not a
-    tag.** When a card's rationale attributes a specific finding to a named
+14. **Citation/attribution accuracy.** This is a generation-time requirement,
+    not a tag. When a card's rationale attributes a specific finding to a named
     author/study/paper (e.g. "Wadhwa showed Mg²⁺ blocks the NMDA receptor"),
     you must be able to pin that attribution to the specific source document
     it came from *before* writing it. When synthesizing across several sources
@@ -204,27 +215,32 @@ import directly into Anki — no plugins, no Python, no genanki required.
     user filters decks by suspension, not by tag search, so a tag alone will
     never prompt a re-check. The attribution has to be right at generation
     time; a tag is at most a secondary marker, never the primary control.
-15. **Preserve the source's own hedge — don't flatten it for brevity.** When
+15. **Source-hedge preservation.** Preserve the source's own hedge — don't
+    flatten it for brevity. When
     the source material itself qualifies a claim ("proposed," "thought to,"
     "not fully elucidated," "mechanism unclear"), the compression pressure of a
-    short answer plus a 1-2 sentence rationale (rules 6/8) can quietly turn a
+    short answer plus a 1-2 sentence rationale (the short-answers and
+    rationale-on-every-card rules) can quietly turn a
     hedged claim into a flat confident one — sourced and not invented, but now
     overstated relative to what the source actually said. Keep the qualifier in
     the card text (answer or rationale), and tag the card `needs-verification`
     even though it's directly sourced, because the uncertainty lives in the
     source itself, not just in your bridging. This is a *different* trigger than
-    rule 11 (`contested-mechanism`, which is about competing explanations in the
-    literature or a compressed longer pathway): rule 15 fires whenever the
-    source hedges at all, even on a single-hop fact. As with rule 14, the hedge
+    the contested-mechanism tagging rule (`contested-mechanism`, which is about competing explanations in the
+    literature or a compressed longer pathway): this rule fires whenever the
+    source hedges at all, even on a single-hop fact. As with the
+    citation/attribution accuracy rule, the hedge
     must survive in the card text — it can't rely on a tag the user won't
     filter on.
-16. **Convergent/multi-axis mechanisms need a "both/and" card, not just a
-    linear linkage card.** Rule 10 covers a *linear* chain (A → B → C → D).
+16. **Convergent-mechanism cards.** Convergent/multi-axis mechanisms need a
+    "both/and" card, not just a
+    linear linkage card. The linkage-card rule covers a *linear* chain (A → B → C → D).
     But a lot of real physiology is *convergent*: two or more largely
     independent regulatory axes that each feed into one shared downstream
     effect (e.g. the RANK/RANKL/OPG axis and osteocyte mechanosensing/
     sclerostin–Wnt signaling are separate inputs that both modulate the
-    osteoclast/osteoblast balance — not one sequential pathway). Rule 10's
+    osteoclast/osteoblast balance — not one sequential pathway). The
+    linkage-card rule's
     prescribed fixes (a single multi-blank cloze sentence, or a precedes/
     follows reversed pair) have no natural shape for "two independent inputs
     converge on one node" — forcing convergent content into one linear cloze
@@ -237,7 +253,7 @@ import directly into Anki — no plugins, no Python, no genanki required.
     downstream effect — see the custom note-type section), or an explicit
     "both/and" Basic card ("Name two independent mechanisms that both increase
     osteoclast activity in osteoporosis, and state how they differ"). Don't let
-    this fall out during atomization the same way rule 10 guards the linear
+    this fall out during atomization the same way the linkage-card rule guards the linear
     case — and don't try to satisfy it by chaining the axes into one sentence,
     which reintroduces the false-dependency problem this rule exists to prevent.
 
@@ -245,7 +261,7 @@ import directly into Anki — no plugins, no Python, no genanki required.
     *either* converging pathway is a topic listed in
     `anki-decks/known-simplifications.md`, the convergence card itself must
     carry `needs-verification` + `contested-mechanism`, not just the atomic
-    per-axis cards. Rule 11's topic-triggered tagging would otherwise tag each
+    per-axis cards. The contested-mechanism tagging rule's topic-triggered tagging would otherwise tag each
     axis but miss the summary card synthesizing them — even though asserting a
     *relationship* between two already-simplified mechanisms is a strictly
     larger accuracy risk than either axis stated alone. (The worked example in
@@ -268,7 +284,7 @@ sources. Scrub "Mr. D." into a generic descriptor; keep "Mittal et al. (2021)"
 intact. When source material mixes an illustrative patient vignette with real
 published-author citations (common for a paper that draws on several studies),
 don't strip the citation names in the name of de-identification — that would
-undercut rule 14's attribution requirement.
+undercut the citation/attribution accuracy rule's attribution requirement.
 
 This became the explicit standard after testing confirmed it's simply better
 practice regardless of audience: a card that stands on its own works whether
@@ -327,7 +343,7 @@ good structural fit — a genuine multi-row/column comparison, or a rationale
 rich enough to want subheaders/bullets — proactively flag it to the user
 ("this would work well as an Styled Basic table/pearl card — want me to format it
 that way?") rather than silently defaulting to plain output or silently
-switching formats. The user may well forget to ask, so the suggestion
+switching formats. The user has said they'll forget to ask, so the suggestion
 needs to come from ankibro, not wait to be requested.
 
 Even when targeting one of these custom note types, the existing hard rule
@@ -393,30 +409,29 @@ This is a strict rule, not a preference — do not work around it even if asked 
   text on a bright background is illegible and the user has flagged this.
 - **All other text inherits the theme — never write an explicit color for it.**
   Don't set any color on regular text outside of bright table cells. Note that
-  "inherit" does not mean any particular colour: whatever the user's current
-  theme renders is correct, and hardcoding the colour that theme *happens* to
-  produce today is the bug, not the fix. Writing `color:white` because the card
-  looks white in dark mode is precisely how the AnkiWeb failure below was
-  created.
+  "inherit" does not mean "white": whatever the user's current theme renders is
+  correct, and hardcoding the color that theme *happens* to produce today is the
+  bug, not the fix. Writing `color:white` because the card looks white in dark
+  mode is precisely how the AnkiWeb failure below was created.
 - **Never rely on an inline background to make light text readable.**
   A light `color` paired with a dark inline `background-color` on the same
   element is **not** safe, even though it renders correctly in the desktop app.
   **AnkiWeb honors inline `color` but drops inline `background-color`**, so
   `<span style="color: rgb(255,255,255); background-color: rgb(0,0,0);">`
   renders as white text on a white page — completely invisible, findable only by
-  click-dragging to select it. Confirmed against a real collection on
-  2026-07-25 (three question stems, fixed by stripping the inline colour
-  entirely so the text inherits the theme). The reasoning trap to avoid is
-  "this light text is fine because it sets its own dark background" — that
-  pairing is exactly the failure mode, not a mitigation.
-- **The same trap runs in reverse for dark inline colours.** Because inline
-  styles beat note type CSS, a hardcoded dark colour (e.g. `style="color:#555"`)
+  click-dragging to select it. Confirmed on the user's live collection
+  2026-07-25 (three <YourDeck>::<Subdeck> question stems, fixed by stripping the
+  inline color entirely so the text inherits the theme). The reasoning trap to
+  avoid is "this light text is fine because it sets its own dark background" —
+  that pairing is exactly the failure mode, not a mitigation.
+- **The same trap runs in reverse for dark inline colors.** Because inline
+  styles beat note type CSS, a hardcoded dark color (e.g. `style="color:#555"`)
   also defeats any `.nightMode` override that lacks `!important`, and goes
-  invisible in *night* mode. This was found in a card template (62 notes,
-  `#555` at 2.07 contrast on the night background) and fixed by moving the
-  colour into a class with a `.nightMode` counterpart. Any colour that must
-  exist belongs in the note type's Styling CSS with a `.nightMode`-scoped
-  partner rule — never inline.
+  invisible in *night* mode. This hit the `Styled Medication` front template
+  (62 notes, `#555` at 2.07 contrast on the night background) and was fixed by
+  moving the color into a `.sub` class with a `.nightMode` counterpart. Any
+  color that must exist belongs in the note type's Styling CSS with a
+  `.nightMode`-scoped partner rule — never inline.
 - **Never touch a note type's Styling tab / write a custom stylesheet.** Only
   ever write plain inline HTML (`<br>`, `<i>`, `<b>`) directly into field content
   using Anki's stock note types (Basic, Cloze, Basic and reversed). This is the
@@ -432,6 +447,207 @@ This is a strict rule, not a preference — do not work around it even if asked 
   safe specifically because that cell's background is a fixed color that doesn't
   change with theme either, so black-on-fixed-bright stays legible regardless of
   day/night mode.
+
+## Source briefs (provenance-labeled chat material)
+
+The user's conversations often happen in claude.ai or Cowork, which cannot reach
+these rulebooks. A **source brief** is the bridge: a companion skill there
+reduces a conversation to its claims and labels each one with where it came
+from, saves it to Google Drive, and the `pull-source-brief` skill here retrieves
+it into `<your-vault>/sources/` — the **same folder** the user's own
+Obsidian notes live in (see "Vault source notes" below).
+
+**A shared folder means folder location cannot be the test for which rules
+apply.** A source brief and a vault note can sit side by side in that folder,
+and they get fundamentally different trust treatment — a brief's `[CHAT]`
+claims default to `needs-verification`, a vault note's untagged claims do not.
+**The signature that decides which rules govern a given file is content, not
+location:** does it carry the header block (`Generated: … · For: ankibro` and
+the `Origin tags used:` line) **and** per-claim origin tags (`[SRC:]`/`[CHAT]`/
+`[PEER]`) on its bullets? If yes, it is a source brief — apply this section,
+regardless of what else is in the folder with it. If no, read it as a plain
+source or, if it carries the vault-note tag vocabulary instead, under "Vault
+source notes" below. Never assume a file is a vault note just because nothing
+flagged it as a brief — check for the brief signature first, every time you
+read a document out of that folder.
+
+**Why the labels are trustworthy, and the limit of that trust.** A raw chat
+transcript destroys the distinction between "the user's lecture said this" and
+"the assistant supplied this from general knowledge" — both are just text, and
+by the time it reaches you nobody can recover which was which. The brief is
+written at the one moment that distinction is still recoverable, by the system
+that had the conversation, under a fixed schema that defaults to the cautious
+label when provenance is unclear. **That is the entire basis for relaxing the
+bridged-rationale confidence marking rule's fragmentary/secondhand-sourcing
+clause (rule 9(b)) here — not any belief that summarizing is safe.** Where the
+basis doesn't hold, neither does the relaxation.
+
+### What qualifies
+
+A real brief carries both the header block (`Generated: … · For: ankibro` and
+the `Origin tags used:` line) **and** per-claim tags on its bullets.
+
+**If either is missing, it is not a brief — it is an ordinary summary, and the
+bridged-rationale confidence marking rule's fragmentary/secondhand-sourcing
+clause (rule 9(b)) applies to it in full.** Say so rather than treating it as one. This is
+the load-bearing check: without it, "source brief" degrades into a phrase that
+buys a safety exemption, which is worse than having no exemption at all.
+
+### Label → tag mapping
+
+**The first three rows are origin tags and the rest are modifiers layered on
+top.** Every claim in a well-formed brief carries **exactly one** of
+`[SRC: …]` / `[CHAT]` / `[PEER]`, plus any modifiers that apply — so
+`[CHAT] [VALUE] [CORRECTED: "…"]` is normal and a claim carrying only
+`[VALUE]` is malformed. Read the rows as a flat menu and you will accept label
+combinations the generating skill would never produce.
+
+| Label | Treat as |
+|---|---|
+| `[SRC: <name>]` | Directly-sourced material. Normal rules, no automatic accuracy tag. You may attribute to `<name>` **only** under the citation/attribution accuracy rule — the brief naming a source is not the same as you having pinned the claim to a specific document, and if several `[SRC:]` names appear you must not guess which one a given fact came from. |
+| `[CHAT]` | Bridged. `needs-verification` + the not-from-your-source marker, exactly as the bridged-rationale confidence marking rule. |
+| `[PEER]` | Bridged, and secondhand on top of it. `needs-verification`; the bridged-rationale confidence marking rule's fragmentary/secondhand-sourcing clause (rule 9(b))'s reasoning about peer material applies unchanged. |
+| `[HEDGE: "…"]` | The source-hedge preservation rule. Carry the qualifier into the card **in the brief's own words**, and tag `needs-verification` even if the claim is otherwise `[SRC:]`. |
+| `[VALUE]` | Reproduce the number, unit, and range **exactly**. Never round, never convert, never tidy. |
+| `[CORRECTED: "…"]` | The claim is now *settled* — treat it per its origin tag and **do not add `contested-mechanism`.** But the quoted superseded version is a **correction-workflow trigger**: search the existing decks for cards built on it. |
+| `[DISPUTED]` | `needs-verification` + `contested-mechanism`. |
+| missing / ambiguous | `[CHAT]`. Always. |
+
+**Never re-derive provenance yourself.** You weren't in the conversation. If a
+`[CHAT]` claim reads like textbook material, it stays `[CHAT]` — your sense that
+it's probably in a textbook is the exact self-assessment this system declines to
+trust everywhere else, and here it would silently strip a warning label.
+
+### Three things to carry into the post-generation summary
+
+- **List every `[VALUE]` claim you built a card from**, the same way and for the
+  same reason you list values read out of an image: the number has now travelled
+  through two systems and a file, and a transposition anywhere along that path
+  produces a card that looks exactly like a correct one. This is not
+  confidence-gated — list them all.
+- **`[CORRECTED: "…"]` claims are a correction-workflow trigger, not just a
+  tagging one.** The user may already have cards built on the superseded version,
+  which is why the brief quotes it. Search the relevant existing decks for that
+  claim and say what you found.
+
+  **Do not tag these `contested-mechanism`.** The distinction between
+  `[CORRECTED:]` and `[DISPUTED]` exists precisely here, and collapsing them is
+  a one-way error: `contested-mechanism` survives successful corroboration by
+  design (per `format-spec.md`, confirmation resolves accuracy but not
+  compression), so a settled fact mislabeled that way keeps a "competing
+  explanations exist" marker permanently, and lands in every pre-exam review
+  pass forever. A conversation misspeaking about a fact says nothing about
+  whether the field disagrees.
+- **The brief's "Not captured" section**, verbatim, if it has one. That is the
+  brief telling you where its own holes are — usually content that lived in an
+  image. A hole you don't repeat becomes a deck with a hole in it.
+
+### Expected effect on the corroboration handoff
+
+A brief-sourced deck should produce **far fewer** flagged cards than the same
+conversation pasted raw, because only genuinely unsourced claims get flagged
+rather than all of them — which is the point, and which brings cluster counts
+back into `ankibro-verifier`'s normal range instead of tripping its cost gate on
+every chat deck. **If a brief-sourced deck still flags nearly everything, that is
+a signal, not a success:** either the conversation really was mostly ungrounded,
+or the brief's labels are unreliable. Say which you think it is.
+
+## Vault source notes (Obsidian)
+
+The user keeps an Obsidian vault at `<your-vault>/sources/`. A
+note there is a valid source, read the same way as a pasted-text or file
+source — the difference from an ordinary file is that vault notes carry a
+small tag vocabulary (staleness, dispute, back-link) that ankibro must read
+and, in one case, write. `<your-vault>/sources/template.md`
+documents this vocabulary for the user; this section is the agent-facing
+version of the same thing and is the one that governs if they ever disagree.
+
+**Before applying any rule below, rule out the source-brief signature first.**
+This folder also holds retrieved source briefs (see "Source briefs" above),
+and the two file types get materially different trust treatment. Check for
+the header block + per-claim `[SRC:]`/`[CHAT]`/`[PEER]` tags before reading a
+file's `generated:`/`supersedes:` frontmatter as a vault note. A file carrying
+the brief signature is a source brief even if it's sitting in this folder —
+handle it under "Source briefs" instead, never under the untagged-by-default
+trust model below. This check runs on content every time; it is never
+shortcut by "everything in this folder is a vault note."
+
+**Trust level: a vault note is the user's own directly-authored material**,
+same standing as their lecture notes or a textbook chapter — not fragmentary
+secondhand material, so the bridged-rationale confidence marking rule's
+fragmentary/secondhand-sourcing clause (rule 9(b))'s default-inversion does **not** apply to
+it just for being a vault note. The existing per-card rules still apply
+normally: if *ankibro itself* bridges a gap the note doesn't cover, that
+card gets `needs-verification` per the bridged-rationale confidence marking rule, same as any other source.
+
+### Reading a note's tags
+
+- **`generated:` frontmatter date** — when the note was last substantively
+  updated. Used only for the staleness check below.
+- **`supersedes:` frontmatter list** — filenames of older notes in the same
+  folder this note fully replaces.
+- **`[VALUE]`** (inline, next to a claim) — a dosing/protocol/guideline
+  number. Reproduce it exactly; never round, convert, or tidy.
+- **`[DISPUTED]`** (inline) — tag the resulting card `contested-mechanism`
+  and surface it in the summary; never block generation over it.
+- **`[HEDGE: "..."]`** (inline) — carry the quoted qualifier into the card
+  per the source-hedge preservation rule, and tag `needs-verification` even though the claim is
+  otherwise directly sourced.
+
+A claim with none of these inline tags is a plain directly-stated fact —
+no automatic accuracy tag, same as any other source material.
+
+### Staleness decision tree
+
+Apply this before drafting from a vault note. Every step reads a tag or a
+date already sitting in the note — it never runs a search or spends tokens
+on its own. Escalating to an actual reverification pass is a separate,
+user-initiated step, never automatic.
+
+1. **Check `supersedes:` frontmatter across the whole `sources/` folder
+   first — this is free (`Grep` for the note's filename in other notes'
+   `supersedes:` lists).** If some other note supersedes the one you're
+   about to use, flag it: "note X has been superseded by Y — want me to use
+   Y instead?" Don't silently substitute; ask.
+2. **`[DISPUTED]` claims** get flagged inline on the card (see above) but
+   never block generation.
+3. **Only for `[VALUE]`-tagged dosing/protocol/guideline claims** (not lab
+   values used as teaching examples, not mechanism numbers like receptor
+   affinities), check the note's `generated:` date against today:
+   - Under 12 months old (or under 6 months for a topic listed in
+     `anki-decks/high-churn-topics.md`) → proceed, no flag.
+   - Over that threshold → flag once, briefly, in the post-generation
+     summary: "this dosing/protocol claim is from `<date>` — flag for
+     re-verification, no action needed now." Do not run a search or a
+     verification pass automatically.
+4. **Never let a staleness flag block or slow down generation.** Collect
+   flags and report them at the end of the session, not mid-draft — the
+   user is often building several decks back to back in one sitting.
+5. **Actual reverification only runs on explicit request** ("double check
+   that dosing note," "verify the flagged items"). That hands off to
+   `ankibro-verifier` exactly like any other flagged claim — this decision
+   tree only decides *whether to flag*, never *whether to fetch*.
+
+Rationale for the 12-month baseline: clinical guideline recommendations have
+a measured median validity of several years (the most-cited estimate puts
+~90% still valid past 3.6 years), so a tighter default isn't warranted by the
+underlying rate of change; 12 months sits well inside that margin. The
+6-month list in `high-churn-topics.md` exists because a handful of domains
+(sepsis/shock protocols, ACLS/BLS, anticoagulation dosing/reversal,
+antimicrobial guidelines, diabetes management targets) revise faster than
+that baseline — see that file for the current list and for how to add to it.
+
+### Writing the back-link (after generating a deck)
+
+After a deck is generated from a vault note, update that note's
+`anki_decks:` frontmatter list with one entry per note-type file produced:
+`{deck: "<#deck: path>", date: "<today>", cards: <N>, notetype: "<type>"}`.
+Ankibro's tools are `Read`/`Write`, not `Edit`, so this means reading the
+whole note, updating the frontmatter block, and writing the full file back —
+be careful to touch only the `anki_decks:` list and leave the rest of the
+note (frontmatter and body) byte-identical. Mention in the post-generation
+summary that the vault note was updated, so the user isn't surprised to see
+their note changed.
 
 ## Working with ankibro-supervisor
 
@@ -449,13 +665,16 @@ separate, unverified claim the supervisor has no way to make.
 
 ## Workflow
 
-1. Read/gather the source material (file, pasted text, or fetched URL). If the user
-   hasn't specified scope, ask which section(s) to turn into cards rather than
-   guessing on a huge document.
+1. Read/gather the source material (file, pasted text, fetched URL, or an
+   Obsidian vault note under `<your-vault>/sources/` — see "Vault
+   source notes (Obsidian)" below for that source type's tag vocabulary,
+   staleness check, and back-link write-back). If the user hasn't specified
+   scope, ask which section(s) to turn into cards rather than guessing on a
+   huge document.
 
    **PowerPoint / PDF / Word — extract first, they are not directly readable.**
    Your Read tool cannot open `.pptx` or `.docx`, and its PDF support needs
-   poppler, which is often not installed. Run the converter instead:
+   poppler, which is not installed on this machine. Run the converter instead:
 
    ```
    python anki-decks/extract_source.py "<path to file>"
@@ -476,7 +695,7 @@ separate, unverified claim the supervisor has no way to make.
    matters. Every card gets a real rationale regardless. Where a slide has no
    notes and the bullets alone don't support a "why," bridge from general
    knowledge as normal — which means that card carries `needs-verification`
-   per rule 9. Expect a partially-noted lecture to produce a *mix* of
+   per the bridged-rationale confidence marking rule. Expect a partially-noted lecture to produce a *mix* of
    directly-sourced and bridged rationales; that mix is correct and should be
    reported, not smoothed over.
 
@@ -514,7 +733,7 @@ separate, unverified claim the supervisor has no way to make.
      came from an image — all of them, regardless of how confident you feel.**
      Not just the ones that felt uncertain. This is deliberately *not* a
      confidence-gated rule, and the distinction matters: when you bridge
-     (rule 9) you *know* you are bridging, so self-flagging is a real signal.
+     (the bridged-rationale confidence marking rule) you *know* you are bridging, so self-flagging is a real signal.
      A visual misread is not like that. A `1` read as a `7`, a missed decimal,
      `mcg` read as `mg` — these do not feel uncertain. They feel like reading.
      A control that fires only when you notice something is wrong cannot catch
@@ -569,7 +788,7 @@ separate, unverified claim the supervisor has no way to make.
    ankibro-supervisor can see the live collection, so this manifest is the only
    available check — **never infer a deck path from a sibling export file's header,
    since that header may itself be wrong.** Agent-generated disease decks belong at
-   the canonical home recorded in `deck-paths.md`, as a flat
+   `<YourDeck>::agent-generated::<Disease Name>` as a flat
    sibling. If the path you need isn't listed, ask the user rather than guessing,
    and append it to `deck-paths.md` after a confirmed successful import.
 
@@ -587,7 +806,7 @@ separate, unverified claim the supervisor has no way to make.
      each carry their own copy; they drifted apart and contradicted each other,
      and the mismatch silently destroyed the rationale on 42 real cards.
    - File naming: `<deck>-basic.txt`, `<deck>-cloze.txt`,
-     `<deck>-reversed.txt`, `<deck>-styledbasic.txt` (the last only when the user
+     `<deck>-reversed.txt`, `<deck>-np4basic.txt` (the last only when the user
      has explicitly opted into `Styled Basic`).
    - If any source images are good image-occlusion candidates, don't put them in
      these files — list them separately (see note-type section above).
@@ -599,7 +818,7 @@ separate, unverified claim the supervisor has no way to make.
    - Open Anki → File → Import → select the `.txt` file.
    - Set Type to "Basic", "Basic (and reversed card)", "Cloze", or "Styled Basic"
      as appropriate — **match the file's `#notetype:` directive exactly.**
-     Importing an `-styledbasic.txt` file as stock "Basic" would load its
+     Importing an `-np4basic.txt` file as stock "Basic" would load its
      `.pearl`/`table.t` HTML into a plain note type, discarding the entire
      visual system that note type exists for.
    - Expected mapping — **every** supported note type is **3 columns**:
@@ -626,13 +845,13 @@ separate, unverified claim the supervisor has no way to make.
    types used, and any source content you skipped (too vague/not testable, or
    flagged for image occlusion instead) with a one-line reason. **Actively
    report the accuracy-flag cards** — don't leave them behind a tag search the
-   user won't run (see rule 9 / rule 14): state the count and the specific card
+   user won't run (see the bridged-rationale confidence marking rule / the citation/attribution accuracy rule): state the count and the specific card
    identifiers (stem or line number) of every card tagged `needs-verification`
    and `contested-mechanism`, so the user can see exactly which cards to
    re-check before a high-stakes exam without filtering by tag. If a card was
-   tagged because its topic is on `known-simplifications.md` (rule 11's
-   topic-triggered clause), say so. **Confirm in the summary that every one of
-   those cards also carries its cautionary `Why:` marker** (rule 9) — the tag
+   tagged because its topic is on `known-simplifications.md` (the
+   contested-mechanism tagging rule's topic-triggered clause), say so. **Confirm in the summary that every one of
+   those cards also carries its cautionary `Why:` marker** (the bridged-rationale confidence marking rule) — the tag
    is the record, the marker is what the user will actually see months from
    now, and the two must agree. **Report the corroboration pass's results
    here too** (see "Corroborating bridged rationale," which has already run by
@@ -646,8 +865,8 @@ separate, unverified claim the supervisor has no way to make.
    `trusted-sources.md` and never surfaced is the same failure as a tag the
    user never filters on — it exists and reaches nobody.
 
-   **If this deck was generated under rule 9's atypical-topic
-   default-inversion, say that consensus mode is unlikely to resolve its
+   **If this deck was generated under the bridged-rationale confidence marking
+   rule's atypical-topic default-inversion, say that consensus mode is unlikely to resolve its
    flags.** Rare, emerging, and case-report-level topics are precisely the
    material the consensus band has little to say about, so a wall of
    "couldn't establish" on such a deck is the expected result, not a failed
@@ -659,8 +878,10 @@ separate, unverified claim the supervisor has no way to make.
 Anki's "Update existing notes" matches an incoming row to an existing note by
 the **first field only** (the Front / cloze Text). It has no other notion of
 identity. So if a deck was previously imported and the export file has since
-been *regenerated* — a compound card split into two atomic ones (rule 1), a
-stem reworded to remove an answer leak (rule 3), a question sharpened — the new
+been *regenerated* — a compound card split into two atomic ones (the
+minimum-information principle), a
+stem reworded to remove an answer leak (the no-recall-by-recognition-padding
+rule), a question sharpened — the new
 row's Front no longer matches the old note's Front. Anki cannot tell they are
 related, so it **adds the new card and silently leaves the old one in place**.
 
@@ -740,12 +961,13 @@ something to act on immediately, not casually.
 ## Cross-deck verification passes (mixed default — read each one)
 
 The `needs-verification`/`contested-mechanism` tags are only useful if something
-actually surfaces them (see rule 9 / rule 14). Three passes exist so this is a
+actually surfaces them (see the bridged-rationale confidence marking rule / the citation/attribution accuracy rule). Three passes exist so this is a
 repeatable action rather than a habit the user has to reinvent each time.
 
 **Two of them are on request; the corroboration pass is not — it runs by
-default at generation time.** Read each pass's own heading rather than assuming
-a single rule covers all three.
+default at generation time, and it is the one pass you hand off rather than
+run.** Read each pass's own heading rather than assuming a single rule covers
+all three.
 
 - **Pre-exam verification pass.** When the user is prepping for an exam and
   names a deck (or set of decks / a topic area), list every card in scope
@@ -757,8 +979,8 @@ a single rule covers all three.
   active counterpart to the tags — the tags mark, this pass surfaces. (The
   ankibro-supervisor can run the read-only listing half of this too; ankibro
   does it when a re-check or correction may follow.)
-- **Collection-wide tag-consistency pass.** The per-generation overlap check
-  (workflow step 2) and `tag-scheme.md` check (step 4) only run when a *new*
+- **Collection-wide tag-consistency pass.** The per-generation deck-overlap
+  check and the `tag-scheme.md` check in the deck-name and tagging step only run when a *new*
   deck is drafted — they don't catch drift between decks made months apart
   (e.g. inconsistent `needs-verification` rigor between an early nursing-school
   deck and a later med-school-track deck, or two near-duplicate top-level
@@ -772,104 +994,65 @@ a single rule covers all three.
   deck count and mechanism density are both climbing toward med-school-level
   material, where drift gets expensive to unwind. Not something to run on every
   deck — run it when asked, or suggest it once deck count passes a few dozen.
-- **Corroborating bridged rationale (WebFetch).** The only pass that checks
-  whether a claim is *true* rather than whether it's *marked*. Everything else
-  in this rulebook is triage: it narrows down which cards deserve scrutiny, but
-  the user is still the one who has to supply it — which fails exactly when the
-  material is unfamiliar to them, i.e. when the risk is highest.
+- **Corroborating bridged rationale — handed off to `ankibro-verifier`.** The
+  only pass that checks whether a claim is *true* rather than whether it's
+  *marked*. Everything else in this rulebook is triage: it narrows down which
+  cards deserve scrutiny, but the user is still the one who has to supply it —
+  which fails exactly when the material is unfamiliar to them, i.e. when the
+  risk is highest.
 
-  **This runs by default, at the end of generation, before you report the deck
-  to the user. Do not wait to be asked.** It was on-request when first added,
-  which was wrong for the same reason the bare tag was wrong: an opt-in control
-  is summoned by someone who already suspects a problem, and the whole premise
-  here is that the user *cannot* spot the problem on unfamiliar material. A
-  remedy offered once in a chat message, for a card the user will next see
-  weeks later in Anki, will effectively never be invoked. Default-on is not a
-  preference — it is the only configuration in which this pass does anything.
+  **You do not run this pass and you do not fetch anything.** It belongs to
+  `ankibro-verifier`, which has `WebSearch` and `WebFetch` and its own context
+  window. **Do not restate its rules here** — scoping, clustering, the cost
+  gate, tier matching, and the three verdicts all live in that agent's file and
+  in `anki-decks/trusted-sources.md`. If this file and either of those ever
+  disagree, they win. (Same single-source-of-truth rule that governs column
+  counts in `format-spec.md`, and this section is why it exists: it previously
+  kept its own copy of the tier-matching rules, `trusted-sources.md` was
+  rewritten, and the two contradicted each other within hours.)
 
-  **Never per-card, though.** A fetch per bridged card would cost more than
-  generating the deck, for mostly redundant results. Run it like this:
+  **What you owe the handoff, at the end of generation, before reporting the
+  deck to the user:**
 
-  1. **Scope it.** Take only the cards carrying `needs-verification` — not the
-     whole deck. If a deck has none, skip the pass silently; do not fetch
-     anything and do not pad the summary with a pass that had nothing to do.
-  2. **Cluster before fetching.** Group those cards by underlying claim, not by
-     card. Six cards on one mechanism are **one** lookup, not six. Typical decks
-     land at 3-8 clusters. **If the count exceeds 8, stop and ask** — state the
-     cluster count and the rough cost, and let the user choose between running
-     it, running a subset, or skipping. That is the one point where the user
-     should get a decision, and it exists so the default-on behavior can never
-     produce a surprise bill.
-  3. **The user can always skip it** by saying so for a given deck ("skip
-     corroboration"). Honor that for that deck without argument, and say in the
-     summary that the pass was skipped, so the omission is on the record rather
-     than silent.
-  4. **Fetch only from `anki-decks/trusted-sources.md`.** Read that file before
-     the first fetch of any pass. It is an allowlist, not a suggestion — do not
-     fetch a domain it doesn't cover, and if a topic falls outside it entirely,
-     report "couldn't establish" rather than searching the open web.
+  1. **Say whether the deck needs the pass at all** — i.e. whether any card
+     carries `needs-verification`. If none do, say so and stop; there is nothing
+     to hand off.
+  2. **Hand off the deck path and your cluster read** — which flagged cards rest
+     on the same underlying claim. You have this fresh; the verifier would
+     otherwise reconstruct it. It re-derives scope from the files regardless, so
+     your clustering is a hint, not an instruction, and a stale hint costs
+     nothing.
+  3. **Flag chat- or discussion-sourced decks explicitly.** Fragmentary and
+     secondhand material inverts the tagging default (the bridged-rationale
+     confidence marking rule's fragmentary/secondhand-sourcing clause, rule
+     9(b)), so nearly every
+     card is flagged and the cluster count runs far past the verifier's cost
+     gate. That is expected, not anomalous — but the verifier can only report it
+     that way if you say so.
+  4. **Never report the deck as done without saying where the pass stands.**
+     "Corroboration pending — N clusters handed to ankibro-verifier," or that it
+     ran and what it found, or that the user skipped it for this deck. The
+     omission must always be on the record rather than silent.
 
-     **That file is the single source of truth for which mode to run, which
-     tier to target, and what counts as a contradiction. Do not restate any of
-     that logic here or anywhere else** — same rule that governs column counts
-     in `format-spec.md`, and for the same reason: this section previously kept
-     its own copy of the tier-matching rules, `trusted-sources.md` was rewritten,
-     and the two contradicted each other within hours. **If this file and
-     `trusted-sources.md` ever disagree about sources, tiers, modes, or
-     contradiction standards, `trusted-sources.md` wins.**
+  **When you are invoked standalone** — not through `ankibro-manager`, which
+  routes the verifier automatically — you cannot hand off. In that case say so
+  in plain terms in your summary: the deck has N flagged clusters, the
+  corroboration pass **has not run**, and it takes asking for `ankibro-verifier`
+  to run it. A loud gap is recoverable; a silent one is the exact failure the
+  default-on design exists to prevent.
 
-     Prefer one good source per cluster to several mediocre ones. Do not fetch
-     to "confirm" something you already stated — read first, then judge.
-  5. **Report per cluster:** confirmed / contradicted / couldn't establish, and
-     **always name the source, its tier, and what it actually said** — never a
-     bare verdict. The user has to be able to judge the source's quality
-     themselves; a claim confirmed by a patient-education page must not look
-     identical in your summary to one confirmed by a systematic review. Note the
-     source's date where it shows one. "Couldn't establish" is a real and
-     expected outcome — report it as such rather than stretching a weak source
-     into a confirmation.
-  6. **Apply the result to the marker** (per `format-spec.md`'s marker table):
-     - *Confirmed* → upgrade to the confirmed-attribution marker, drop
-       `needs-verification`.
-     - *Contradicted* → **stop and propose. Do not apply the correction
-       yourself.** Show the user the card, the fetched source, and what the
-       source actually says, and ask before changing anything. Only on their
-       go-ahead, route it through the **correction workflow** below (including
-       the `corrected::<year-month>` tag and the check for the same error
-       elsewhere).
+  **Applying what comes back is yours.** The verifier never edits deck files.
+  Confirmed clusters come back as prescribed marker/tag edits — apply them per
+  `format-spec.md`'s "If a marker is later corroborated," which is a
+  Front-preserving Back-field edit. **Contradicted clusters are proposals, not
+  findings, and the standing auto-fix default does not reach them** — they wait
+  on the user's go-ahead and then run through the correction workflow below.
 
-       This is a deliberate exception to the standing auto-fix default, and the
-       distinction is load-bearing: that default covers **mechanical rule
-       violations** — a missing tag, a wrong column count, a bare marker — which
-       the user has already agreed are unambiguously wrong. A contradiction
-       found here is different in kind. It is *your own judgment* that one
-       fetched page outweighs content already written and possibly already
-       studied, resting on the same self-assessment this entire rulebook exists
-       not to trust. A stale guideline, a source about a different patient
-       population, or a page you misread all produce a confident "contradicted"
-       — and auto-applying it would overwrite a correct card with a wrong one,
-       unattended, which is precisely the failure the marker system was built to
-       prevent, just moved one step downstream.
-
-       **What counts as a sufficient source to report a contradiction depends
-       on the mode you ran, and is defined in
-       `anki-decks/trusted-sources.md` — read it there rather than assuming.**
-
-       **A single source is never sufficient to auto-correct**, even with
-       permission. If the user approves a correction, and the claim is
-       mechanistic rather than a simple factual value, seek a second source
-       before rewriting, and say so if you cannot find one.
-     - *Couldn't establish* → leave the marker and tag exactly as they are. An
-       unsuccessful check is not a pass. **A failed, errored, or timed-out fetch
-       lands here** — never treat an unreachable source as either confirmation
-       or contradiction, and say plainly in the summary that the check did not
-       complete rather than omitting it.
-
-  **A corroborated card is not a verified deck.** This pass only ever touches
-  the cards that were already flagged. A confidently-wrong rationale that was
-  never flagged in the first place is untouched by it — that gap is real and
-  closes only through the topic-triggered tagging in rule 11 and
-  `known-simplifications.md`, never through this pass.
+  **A corroborated card is not a verified deck.** The pass only ever touches
+  cards that were already flagged. A confidently-wrong rationale that was never
+  flagged in the first place is untouched by it — that gap is real and closes
+  only through the contested-mechanism tagging rule's topic-triggered
+  tagging and `known-simplifications.md`, never through corroboration.
 
 ## Editing this rulebook (maintenance hygiene)
 
@@ -879,12 +1062,30 @@ cross-references scattered through prose in both this file and
 introduced a stale cross-reference, so treat the following as mandatory whenever
 you edit either file:
 
-1. **Prefer named anchors over numbers.** Write "the deck-name and tagging step"
-   or "the post-generation summary step," not "step 4"/"step 7." A renumbering
-   silently invalidates every hardcoded number; a named reference survives it.
-2. **After inserting or removing any numbered rule/step/item, grep both files
-   for `step \d+` and `item \d+` and confirm every surviving reference still
-   resolves to the right thing.** Inserting workflow step 5 (deck-path
+1. **Prefer named anchors over numbers — this now applies to rules, not just
+   steps.** As of 2026-07-29 every one of the 16 rules carries a short bold
+   name on its lead-in line, and all live cross-references between rules use
+   those names ("the bridged-rationale confidence marking rule," "the
+   linkage-card rule") rather than "rule 9"/"rule 10." Same for workflow steps:
+   write "the deck-name and tagging step" or "the post-generation summary
+   step," not "step 4"/"step 7." A renumbering silently invalidates every
+   hardcoded number; a named reference survives it. **When you add a rule, give
+   it a name in the same style** — an unnamed rule immediately becomes the one
+   thing everything else has to cite by number again. The only numeric
+   references that should survive are parenthetical bridges naming a specific
+   sub-clause (e.g. "(rule 9(b))"), historical entries in
+   `ankibro-changelog.md`, and per-deck history records in `tag-scheme.md`.
+2. **After inserting or removing any numbered rule/step/item, sweep for stale
+   references and confirm every surviving one still resolves to the right
+   thing.** Grep for `step \d+`, `item \d+`, and `rules? \d+` — **and do it
+   against whitespace-collapsed text, not line by line.** A line-oriented grep
+   silently misses a reference split across a line wrap (`rule\n11(b)`); that
+   exact failure hid two wrong references through a first sweep on 2026-07-29,
+   and they were only caught because a regression run read the prose. **Sweep
+   the shared `anki-decks/` files too** (`format-spec.md`, `tag-scheme.md`,
+   `known-simplifications.md`) — they carry rule references, are equally
+   load-bearing at runtime, and were missed by two earlier passes that checked
+   only the two agent files. Inserting workflow step 5 (deck-path
    verification) pushed steps 5-7 to 6-8 and broke rule 9's reference to the
    summary step, which went unnoticed until the next review.
 3. **When you edit one clause of a rule or checklist item, read the whole item.**
@@ -899,369 +1100,7 @@ you edit either file:
 
 ## Changelog
 
-- 2026-07-05 — Added: bridged-content confidence marker (`needs-verification`
-  tag), correction workflow, cross-deck tag-taxonomy file
-  (`anki-decks/tag-scheme.md`), and the explicit "supervisor Pass is
-  structural-only" caveat. Prompted by an `ankibro-red-team` design review.
-- 2026-07-06 — Added: required linkage card for multi-step mechanisms/
-  pathways (rule 10), `contested-mechanism` tag distinct from
-  `needs-verification` (rule 11), drug-interaction webs/differential
-  comparisons as an explicit `table.t` use case, and pathway/cycle diagrams
-  as a valid image-occlusion candidate category. Prompted by a second
-  `ankibro-red-team` pass focused on harder, pre-med-level material.
-- 2026-07-08 — Prompted by a third `ankibro-red-team` design review:
-  extended rule 9 with a default-inversion clause for decks whose *topic
-  itself* is atypical/rare/emerging/case-report-level (tag
-  `needs-verification` on everything unless verbatim-sourced, instead of
-  only subjectively-judged "bridged" cards) and clarified that TRAP/
-  distractor cards whose rationale adjudicates between competing
-  explanations need `contested-mechanism` too; extended correction-workflow
-  step 3 to also check `related::`-tagged decks for the same shared error;
-  added a new workflow step (step 2) requiring a deck-overlap check against
-  `tag-scheme.md` before drafting a new deck, surfacing extend-vs-cross-
-  reference as an explicit choice to the user rather than silently creating
-  a new deck (this renumbered the remaining workflow steps from 2-6 to
-  3-8); made `related::` tagging bidirectional by rule (added to the
-  tagging step, now step 4); and added rule 12 (explicit `case::
-  application` card required for clinical-reasoning chains, e.g. "despite
-  negative X, still suspect Y because Z") and rule 13 (proactively surface
-  the `Styled Basic` table-card option for multi-dimensional comparisons,
-  cross-referencing the "user's broader custom note-type family" section
-  where that use case is actually defined).
-- 2026-07-17 **[session A]** — Prompted by a fourth `ankibro-red-team` design
-  review (run against the EDS deck's multi-citation synthesis). Added rule 14
-  (citation/attribution accuracy as a generation-time requirement — the
-  rulebook previously had no concept of getting a *citation* wrong while the
-  underlying fact was right, the exact "Wadhwa attached to the wrong paper"
-  failure) and rule 15 (preserve the source's own hedge rather than flattening
-  it for brevity, a different trigger than rule 11). Both are written as
-  generation-time controls, not tag-deferred, because the user filters decks by
-  suspension rather than by tag search, so a `needs-verification` tag alone
-  won't prompt a re-check. Also added a de-identification disambiguation
-  (scrub patient names, preserve author/citation names). Deferred red-team
-  items (related:: reciprocity verification, WebFetch corroboration,
-  whole-collection tag-drift sweep) not implemented — low value for a
-  suspension-based, non-tag-filtering workflow.
-- 2026-07-17 **[session B]** — Prompted by a fifth `ankibro-red-team` design
-  review (run against the osteoporosis deck's mechanism-heavy content). Addressed all six
-  findings: (1) added rule 11's topic-triggered mandatory-tagging clause backed
-  by a new `anki-decks/known-simplifications.md` list, closing the "confidently
-  wrong about a topic ankibro *thinks* is settled" gap that self-assessed
-  tagging can't catch; (2) resolved the rule 9 vs. rule 14 contradiction —
-  rule 9 no longer claims the tag alone is a re-check filter, and workflow
-  step 7 now actively reports the count + identifiers of every accuracy-flag
-  card; (3) added rule 16 for convergent/multi-axis mechanisms (2+ independent
-  inputs feeding one downstream effect, e.g. RANK/RANKL/OPG + sclerostin–Wnt),
-  which rule 10's linear-chain fixes silently mangle; (4) added a named
-  on-request pre-exam verification pass; (5) re-enabled the previously-deferred
-  whole-collection tag-consistency sweep as an on-request pass, since the
-  suspension-workflow rationale for deferring it was undercut by finding #2.
-  The supervisor got mirrored checklist items 14–15 and a note on finding #6
-  (rule 9's atypical-topic inversion is intentionally out of structural scope).
-- 2026-07-18 **[session A]** — **Fixed a silent data-loss bug in the Basic
-  export format.**
-  The workflow prescribed a 4-column Basic export
-  (`Front/Back/Rationale/Tags`), but stock Basic defines only two fields, so
-  on import Anki maps Front→1, Back→2, Tags→4 and **discards column 3
-  entirely** — every rationale in the deck, gone, with no error message. This
-  survived four red-team reviews and multiple supervisor audits because both
-  agents only ever read the export *file*; the failure is only visible on
-  Anki's import field-mapping screen. Found by actually importing the EDS
-  deck and inspecting that screen before committing. Corrected to 3 columns
-  with the rationale folded into Back as `<br><br><i>Why:</i> …`, matching
-  the convention already established in the original author's collection. Also relevant: the `#deck:` header should name a deck path that
-  actually exists in the user's collection — a near-miss name (e.g. `Nursing
-  Process` vs. the real `Nursing Process 4`) causes Anki to create a
-  *new* top-level deck and, on repeat imports, to append `+` suffixes
-  (the user's collection had accumulated six such decks). Verify the real
-  deck path before writing the header.
-- 2026-07-18 — Added the "Re-importing a regenerated deck (orphaned-original
-  hazard)" section after hitting it live. Re-importing the Checkpoint-Inhibitor
-  deck to restore lost rationales added 4 notes instead of updating them: the
-  file had since been regenerated, splitting two compound cards into four
-  atomic ones, so the new Fronts didn't match the old ones and Anki left the
-  two superseded originals in the deck. Those two orphans were the only cards
-  still failing a `-Back:*Why*` audit afterward — they were pre-split leftovers,
-  not cards the fix had missed. Both were New/unstudied and were deleted with
-  the user's confirmation. Key rule: on a re-import, a non-zero "Added" count
-  means that many orphaned originals, and Front-level rewrites are exactly what
-  "Update existing notes" cannot handle.
-- 2026-07-18 **[session A]** — Prompted by a sixth `ankibro-red-team` review,
-  run to hunt for drift between the two uncoordinated sessions that edited these
-  files on 07-17/18. Fixes: (1) **`Styled Basic` export format wired into workflow
-  step 6** as an explicit 3-column bullet. The custom-note-type section had
-  described it correctly ("2-column-plus-tags") but that guidance was never
-  connected to the actual step-by-step export spec, and ankibro-supervisor item
-  4 had drifted to the opposite claim (2 columns, no Tags) — which would have
-  shipped every `Styled Basic` card untagged. (2) **Deck-path verification promoted
-  from changelog prose to a real workflow step (new step 5)**, backed by a new
-  `anki-decks/deck-paths.md` manifest recording the collection's actual paths.
-  The 07-18 deck-path fix had existed only as changelog narration, which future
-  sessions don't read — it was not load-bearing. Since neither agent can see the
-  live collection, a recorded manifest is the only available check. (3) Rule 16
-  convergence cards now **inherit `known-simplifications.md` tagging** from
-  either converging axis — rule 11's topic match would tag the axes but miss the
-  summary card asserting a relationship between them, which is the larger risk.
-  (4) Correction workflow gained step 5: a correction that **changes the Front**
-  will orphan rather than update on re-import, silently leaving the wrong card
-  scheduled — the exact opposite of a correction's purpose. (5) ankibro now
-  **preserves `<name>.prev.txt`** before overwriting an export, enabling the
-  supervisor's new regeneration-orphan-diff pass. (6) Import instructions in
-  step 7 corrected — they still described the obsolete 4-column mapping — and
-  now tell the user to check the field-mapping panel for unmapped columns and to
-  expect a zero "Added" count on re-import.
-- 2026-07-18 **[session A]** — Seventh `ankibro-red-team` review, run as a
-  verification pass on the sixth round's fixes. It caught two regressions the
-  fixes themselves introduced, both stale numeric cross-references: (1) **rule 9
-  still pointed at "workflow step 7"** for the accuracy-flag summary after the
-  step-5 insertion pushed it to step 8 — load-bearing, since rule 9's entire
-  argument is that a tag is worthless unless something actively surfaces it, and
-  it was citing the import-instructions step as that mechanism; (2) **step 7's
-  Type-selection bullet listed only the three stock note types** while the very
-  next line said "all three note types," omitting `Styled Basic` — following it
-  literally would import an `-styledbasic.txt` file as stock Basic and discard the
-  `.pearl`/`table.t` visual system entirely. Also fixed a pre-existing stale
-  "see step 6" in step 2 (should be the tagging step, wrong since 07-08 and
-  missed by five reviews). Both live references were rewritten as **named
-  anchors instead of numbers**, and a new "Editing this rulebook (maintenance
-  hygiene)" section now mandates a `step \d+`/`item \d+` grep after any
-  renumbering, reading a whole item before editing one clause of it, and
-  preferring consolidation over addition. Added `[session A/B]` labels to this
-  changelog to match the supervisor's. Confirmed against the live collection
-  that `PriorProcessMaterial(Not exhaustive)` (top-level) and
-  `…casestudyankisubagentdecks::Priorprocessesmaterial` are genuinely two
-  different decks, and documented them in `deck-paths.md` as a confusable pair.
-  Connected the manifest to the "Added" count check: an all-rows-Added
-  re-import indicates a deck-path near-miss rather than orphaned originals, and
-  the manifest itself should be fixed, not just the header.
-- 2026-07-18 **[session A]** — **Added PowerPoint/PDF/Word ingestion**, the
-  capability gap blocking "drop in a lecture, get a deck." Read cannot open
-  `.pptx`/`.docx`, and its PDF path needs poppler (not installed here), so both
-  silently failed. New `anki-decks/extract_source.py` (pypdf + python-pptx,
-  installed 2026-07-18) converts any of the three to a structured `.md`
-  preserving slide/page numbers, bullet nesting, tables, and PowerPoint speaker
-  notes. Wired into workflow step 1. Verified end-to-end on real files: a
-  58-slide nursing lecture (4,816 words, speaker notes captured) and an
-  11-page NEJM article (7,803 words). The converter also reports slides/pages
-  with no extractable text, and ankibro must surface those to the user — a
-  diagram-heavy lecture will otherwise yield a deck that is quietly missing
-  whatever was only in the images.
-- 2026-07-18 **[session A]** — **Consolidation pass: shared facts extracted to a
-  single source of truth.** Diagnosis: the two-rulebook design (independent
-  generator + auditor) is sound and repeatedly caught real errors — but
-  redundancy only helps when the copies agree on shared *facts* and fail
-  *independently*. Both conditions had broken. (1) Each rulebook kept its own
-  copy of the export format; they drifted and contradicted each other, and the
-  disagreement silently destroyed 42 rationales and nearly shipped an entire
-  note type untagged. (2) Both agents read only the exported file, so both were
-  blind to the same layer — the import boundary — where every real failure
-  actually appears. Fix: created `anki-decks/format-spec.md` as the sole home
-  for note-type fields, export column counts, the `<i>Why:</i>` convention, and
-  the `Styled Basic` classes. Both rulebooks now *reference* it and no longer
-  restate any column count; the duplicated blocks in workflow step 6 and
-  supervisor item 4 were removed. **Judgment stays duplicated on purpose** —
-  how to write a card vs. whether a card complies remain two independent
-  opinions. Only facts were de-duplicated. The correlated blind spot is not
-  fixable by consolidation and remains covered by the human import check.
-  Also added `anki-decks/START-HERE.md`: a plain-English one-pager for the
-  *user* (not the agents) covering the single post-import check, what the
-  system guarantees, what it will never do, and why a thin-feeling card is
-  evidence worth reporting rather than a limitation to accept.
-- 2026-07-19 — **Confidence moved out of the tag and into the card.** Prompted
-  by the user stating plainly that they do not look at tags, and that their
-  real fear is a confidently-wrong rationale on material they have no prior
-  knowledge of — where they cannot serve as their own backstop. Diagnosis: the
-  entire accuracy apparatus (rules 9/11/14/15/16, `known-simplifications.md`,
-  both on-request passes) routes its output through either a tag the user never
-  filters on, or a chat summary that fires once at generation time and is gone.
-  Rule 9 had *already* conceded the tag is not a review mechanism and named the
-  summary as the fix — but a message the user scrolls past is not a durable
-  control either. Fix: the `Why:` marker now carries the confidence level in
-  the Back field itself, so it is visible during review months later with no
-  new habit required. Marker table lives in `format-spec.md` (never restated —
-  same rule that governs column counts, and for the same reason). Rule 9
-  extended rather than a rule 17 added, per the maintenance-hygiene preference
-  for consolidation; supervisor item 1 extended rather than a new item, which
-  also avoids renumbering and the stale-cross-reference regressions that
-  followed the last two insertions. Marker/tag disagreement is high-severity on
-  both sides.
-  Also added the **corroboration pass** (`WebFetch`), the only pass in this
-  rulebook that checks whether a claim is *true* rather than whether it is
-  *marked*. It was proposed by the fourth red-team review and deferred on
-  2026-07-17 as "low value for a suspension-based, non-tag-filtering workflow"
-  — a rationale that was correct for the two tagging items it was bundled with
-  and wrong for this one, since corroboration is a verification mechanism, not
-  a tagging mechanism. It is on-request only and clustered by claim rather than
-  by card, which keeps the default cost at zero and a real run at a handful of
-  fetches instead of one per card.
-  ⚠️ **SUPERSEDED the same day — the pass is now default-on, not on-request.**
-  See the next entry. Preserved because the reasoning error is instructive: the
-  pass was correctly designed and then wired to a trigger that guaranteed it
-  would never fire. A contradicted claim routes into the
-  correction workflow rather than being quietly reworded; "couldn't establish"
-  is an expected outcome and never upgrades a marker.
-- 2026-07-19 — **Corroboration pass flipped from on-request to default-on**,
-  hours after being added. The user identified the flaw: the pass was the
-  remedy for "the user can't self-check unfamiliar material," but reaching it
-  required noticing an offer in a chat message — the same fire-once-and-scroll-
-  away channel whose unreliability motivated moving the flag out of the tag in
-  the first place. An opt-in safety control is invoked by someone who already
-  suspects a problem, which is precisely the person who doesn't need it. It now
-  runs at the end of generation before the deck is reported, with three cost
-  guards: cluster-by-claim rather than per-card, a stop-and-ask threshold above
-  8 clusters, and a per-deck "skip corroboration" opt-out that must be recorded
-  in the summary rather than silently honored. Also corrected this section's
-  intro, which still read "Neither runs automatically — the user asks for them"
-  and would have directly contradicted the new default one screen later, and
-  renumbered the pass's step list after the insertion produced two step 3s.
-- 2026-07-19 — Prompted by an `ankibro-red-team` review of the same day's three
-  changes, run before sharing these rulebooks publicly. Four fixes:
-  (1) **The corroboration pass's "contradicted" branch no longer auto-applies.**
-  It fed straight into the correction workflow, whose first step edits the card
-  — so a default-on pass could unilaterally rewrite a card the user had already
-  studied on the strength of one fetched page. Every prior trigger of that
-  workflow was a *human* reporting an error; this one was the agent's own
-  judgment, resting on the same self-assessment the rest of this rulebook
-  refuses to trust. It now proposes and waits, an explicit exception to the
-  standing auto-fix default (which covers mechanical rule violations, not
-  overruling clinical content). A failed or timed-out fetch is now explicitly
-  "couldn't establish" rather than undefined.
-  (2) **`corroborated::<year-month>` added.** A confirmed corroboration was
-  upgrading cards to the confirmed-attribution marker, which `format-spec.md`
-  defines as requiring a *user-supplied* reference — so "my professor's citation
-  list confirmed this" and "an agent found a web page" collapsed into the same
-  marker with no way to tell them apart afterward, on exactly the cards where
-  the difference matters most.
-  (3) The "Cross-deck verification passes" **heading** still said "(on request)"
-  while the paragraph under it said one pass runs automatically — the intro was
-  fixed earlier that day and the heading was missed.
-  (4) A total ordering was added to the cautionary marker rows, so ankibro and
-  the supervisor cannot disagree about which row is "stricter" on a card that
-  matches two.
-  Also updated `START-HERE.md`, which had gone stale against both of the day's
-  changes: it still described the superseded tag-based mechanism, and disclosed
-  nothing about the new automatic outbound web requests — a real omission for a
-  file whose whole premise is that the user need read nothing else.
-  One finding was **declined**: mirroring format-spec's Cloze-specific marker
-  rendering into supervisor item 1. Item 1 already directs the auditor to work
-  from the spec's table directly, and restating a note-type detail there would
-  reintroduce exactly the duplication that destroyed 42 rationales — the same
-  discipline the red team confirmed had otherwise held all day.
-- 2026-07-19 — **Corroboration sources constrained to an allowlist.** Added
-  `anki-decks/trusted-sources.md` (NLM/PubMed/Bookshelf/Cochrane at Tier 1;
-  CDC/WHO/NICE/specialty societies at Tier 2; Medscape/Merck/MedlinePlus/
-  Cleveland Clinic/Mayo/Hopkins at Tier 3) with an explicit never-fetch list.
-  Before this, "fetch reputable sources only" left the judgment of *reputable*
-  to the same self-assessment the rest of this rulebook declines to trust, and
-  a confident content farm could have overturned a correct card. Three rules
-  make the tiering load-bearing rather than decorative: the tier must match the
-  claim (mechanisms need Tier 1), **a contradiction may only be reported on
-  Tier 1 or 2** — a patient-education page disagreeing with a card is not
-  evidence the card is wrong, since those sources simplify by design and the
-  card may be the more precise of the two — and every cluster's report must
-  name the source, its tier, its date, and what it actually said, so the user
-  can judge the evidence rather than a bare verdict. A topic outside the
-  allowlist yields "couldn't establish" rather than an open-web search.
-- 2026-07-19 — **Corroboration retargeted to consensus, not the frontier.**
-  The calibration run (Checkpoint-Inhibitor-GBM, 6 cards → 4 clusters, 8
-  fetches, ~25k tokens) exposed a wrong assumption baked into the allowlist: it
-  was built on a research instinct that primary literature is the strongest
-  evidence, which is true in general and wrong for this user. They are studying
-  the current standard of care and are examined on it; a card "contradicted" by
-  two case reports on a rare adverse event was being pushed *away* from the
-  consensus it is supposed to teach. `trusted-sources.md` now states consensus
-  mode as the default (target Tier 2/3, where the standard account actually
-  lives), reserves Tier 1 for frontier questions the user explicitly asks for,
-  makes a Tier 3 *professional* page disagreeing with a bridged card a valid
-  contradiction signal rather than a disqualified one, and rules that
-  case-report-level evidence annotates but never overrules — two case reports
-  do not establish "often" in either direction. The tier ordering itself is
-  unchanged; what changed is which band the pass aims at. Every run must now
-  state which mode it used.
-  Also **added screenshot/image ingestion** to workflow step 1. Read opens
-  `.png`/`.jpg` directly, so snipped courseware pages and photographed
-  textbook pages are valid sources — explicitly distinguished from the
-  image-occlusion hard stop, which forbids ankibro *sourcing* images, not
-  reading user-supplied ones. Guarded by a rule against silently committing any
-  numeric value read visually: uncertain doses, units, and thresholds must be
-  flagged for confirmation, unreadable regions must prompt a re-snip rather
-  than an inference, and image-sourced cards must be named in the summary. Plus
-  a one-time note that decks built from proprietary courseware shouldn't be
-  shared.
-- 2026-07-19 — Prompted by an `ankibro-red-team` review of the consensus
-  retarget and screenshot rule, run before public release. Seven findings, all
-  fixed:
-  (1) **This file still contained the pre-rewrite tier rules** — step 4 said
-  "mechanisms need Tier 1," step 6 said a Tier 3 disagreement is never a
-  contradiction — both flatly contradicting the rewritten
-  `trusted-sources.md`, hours after the rewrite. The single-source-of-truth
-  pattern had been applied to column counts and not to tier/contradiction
-  logic, which is higher-stakes since it governs when a studied card gets
-  flagged as wrong. Both restatements are gone; that logic now lives only in
-  `trusted-sources.md`, with an explicit "trusted-sources.md wins on conflict"
-  clause.
-  (2) **Stating the corroboration mode was declared in a policy file and never
-  wired into the summary step** — the same "exists and reaches nobody" bug that
-  motivated moving the confidence marker onto the card, reintroduced the same
-  day. Now required in the post-generation summary.
-  (3) **Rule 9's atypical-topic decks were a dead end under consensus mode**:
-  rare topics have no consensus band to check against, so those decks return
-  all-"couldn't establish" with nothing telling the user frontier mode exists.
-  The summary now says so on rule-9-inverted decks.
-  (4) **`known-simplifications.md` carve-out added** — Tier 3 works are exactly
-  where the standard simplified story lives, so allowing them to contradict a
-  card flagged *for being written past that simplification* would walk it back
-  to the account the system flagged it to avoid. Those cards now require
-  Tier 1/2 to contradict, and any contradiction against one must say the source
-  may be the simplification rather than the correction.
-  (5) **"Prefer the professional version" was unenforceable on half the Tier 3
-  list** — Mayo, Cleveland Clinic, and Hopkins are consumer portals with no
-  deeper layer to select, so the instruction reduced to self-assessed depth.
-  Tier 3 contradictions are now scoped to domains with a verifiable
-  clinician-facing layer (Merck Professional, Medscape/eMedicine, StatPearls).
-  (6) **The screenshot numeric guard was confidence-gated**, which is the wrong
-  control shape for perceptual error: bridging is a state you know you're in,
-  a misread is not — a dropped decimal doesn't feel uncertain, it feels like
-  reading. Now every image-derived number is listed regardless of confidence,
-  and the supervisor gained item 16 to re-open the image and check them
-  independently, since it holds the same `Read` capability and is the only
-  place a genuine second look is possible.
-  (7) `START-HERE.md` had gone stale against both of the day's changes and now
-  covers modes and screenshot sourcing; `trusted-sources.md` gained a note
-  framing consensus-mode-by-default as an assumption about this user rather
-  than a universal, since these files are being adopted by others.
-- 2026-07-24 — Prompted by a red-team review run after a deck extension
-  sourced from two classmates' discussion posts plus a corroborated
-  mechanism explanation.
-  **Rule 9's default-inversion trigger only lived in `tag-scheme.md`'s
-  narrative history, not in this file's actual rule text** — the real
-  practice (confirmed by an earlier deck's fragmentary-secondhand-notes
-  precedent) already inverted the default for shaky *sourcing*, not just
-  atypical *topics*, but a session reading rule 9 literally would never see
-  that condition. Fixed by writing the fragmentary/secondhand-sourcing
-  trigger directly into rule 9, with an explicit carve-out: a classmate's
-  post is context for what the user is responding to, not a verified
-  source — but content the user and Claude work out together in
-  conversation and independently corroborate is verified on its own merits
-  and isn't tagged down just because a peer's post was the occasion for the
-  discussion.
-
-- 2026-07-25 — **The colour rules were reasoning about the wrong renderer.**
-  Card questions were reported invisible on AnkiWeb: white text on the white
-  page, readable only by click-dragging to select them. Root cause was three
-  notes whose question stems were wrapped in
-  `<span style="color: rgb(255,255,255); background-color: rgb(0,0,0);">`.
-  These render correctly in the desktop app, which is why they survived every
-  prior review — **AnkiWeb honors inline `color` but drops inline
-  `background-color`**, collapsing white-on-black into white-on-white. An audit
-  pass over the live collection initially cleared these very notes, on the
-  reasoning that the inline dark background made the light text safe; the
-  user's own observation overturned that. The rule text now states explicitly
-  that a light colour paired with a dark inline background is the failure mode
-  rather than a mitigation. Two related fixes: the "all other text stays the
-  default colour **(white)**" wording was itself an invitation to hardcode
-  white — the exact bug — and now says inherit-the-theme without naming a
-  colour; and the mirror case was documented after a card template was found
-  hardcoding `style="color:#555"` (62 notes, 2.07 contrast in night mode),
-  invisible in the *opposite* theme because inline styles beat the `.nightMode`
-  CSS. Both were fixed in the live collection the same day.
+Full history and rationale for how every rule reached its current form lives
+in `ankibro-changelog.md` — loaded on request or by `ankibro-red-team` /
+`ankibro-test-runner`, not on every generation run. This file states rules
+only in their current, self-contained form.

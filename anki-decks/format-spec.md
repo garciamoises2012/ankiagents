@@ -98,9 +98,9 @@ rationale came from:
 |---|---|---|
 | `<i>Why:</i>` | the rationale is stated in, or directly follows from, the user's own source material | none required |
 | `<i>Why (<Author>, <year>):</i>` | the rationale rests on a specific named source **whose attribution you have confirmed** against a supplied reference list or document | none required |
-| `<i>Why (not from your source — verify):</i>` | the rationale is **bridged** from general clinical/scientific knowledge rather than the user's material (ankibro rule 9) | `needs-verification` |
-| `<i>Why (simplified — competing explanations exist):</i>` | the rationale compresses a longer mechanism, the literature genuinely disagrees, or the topic is listed in `known-simplifications.md` (ankibro rules 11/16) | `needs-verification` + `contested-mechanism` |
-| `<i>Why (source hedges — <the source's own qualifier>):</i>` | the user's source itself qualifies the claim ("proposed," "thought to," "mechanism unclear") — rule 15 | `needs-verification` |
+| `<i>Why (not from your source — verify):</i>` | the rationale is **bridged** from general clinical/scientific knowledge rather than the user's material (ankibro's bridged-rationale confidence marking rule) | `needs-verification` |
+| `<i>Why (simplified — competing explanations exist):</i>` | the rationale compresses a longer mechanism, the literature genuinely disagrees, or the topic is listed in `known-simplifications.md` (ankibro's contested-mechanism tagging rule / the convergent-mechanism cards rule) | `needs-verification` + `contested-mechanism` |
+| `<i>Why (source hedges — <the source's own qualifier>):</i>` | the user's source itself qualifies the claim ("proposed," "thought to," "mechanism unclear") — the source-hedge preservation rule | `needs-verification` |
 
 **The marker and the tags must agree, always.** A card tagged
 `needs-verification` with a bare `<i>Why:</i>` marker is a violation — it is
@@ -153,7 +153,8 @@ confirms a claim:
 
 **Exception — topic-triggered tags survive confirmation.** A card tagged
 `contested-mechanism` because its *topic* appears in `known-simplifications.md`
-(ankibro rule 11's topic-triggered clause, and rule 16's inheritance for
+(ankibro's contested-mechanism tagging rule's topic-triggered clause, and the
+convergent-mechanism cards rule's inheritance for
 convergence cards) **keeps that tag and its marker even when corroboration
 confirms it.** Do not upgrade it.
 

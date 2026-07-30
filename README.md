@@ -4,7 +4,7 @@ Point it at a lecture, PDF, PowerPoint, or set of notes. It writes Anki cards
 with a **reason on every card**, not just bare facts, and exports plain `.txt`
 files you import directly into Anki. No add-ons, no Python scripting, no genanki.
 
-Five agents, built and hardened over roughly a dozen review cycles. The rulebooks
+Six agents, built and hardened over roughly a dozen review cycles. The rulebooks
 carry their own changelogs — including the bugs that produced each rule. That
 history is the actual value here; a fresh agent written from a description won't
 have any of it.
@@ -46,7 +46,10 @@ it at a lecture PowerPoint or a PDF, which is the entire point for most people.
 
 ### 1. Put the agents where Claude Code looks for them
 
-Copy the **five files inside `agents/`** into your personal agents folder:
+Copy the **six agent files inside `agents/`** into your personal agents folder
+(leave `ankibro-changelog.md` where it is or copy it too — it's rulebook
+history the agents read on request, not an agent itself, so it's harmless
+either way):
 
 | OS | Folder |
 |---|---|
@@ -111,8 +114,9 @@ Or call the pieces directly:
 | Agent | What it does |
 |---|---|
 | `ankibro` | Writes the cards, exports the `.txt` files |
-| `ankibro-supervisor` | Read-only auditor. Checks output against a 15-item checklist. Never edits. |
-| `ankibro-manager` | Orchestrates the other four. Start here. |
+| `ankibro-supervisor` | Read-only auditor. Checks output against a 17-item checklist. Never edits. |
+| `ankibro-manager` | Orchestrates the other five. Start here. |
+| `ankibro-verifier` | Runs the corroboration pass — checks flagged claims against real sources. Has its own context window and model; `ankibro` hands off to it rather than fetching anything itself. |
 | `ankibro-red-team` | Reviews the *rulebooks* for gaps. Run occasionally, not per-deck. |
 | `ankibro-test-runner` | Regression-tests the auditor with planted violations. Run after editing a rulebook. |
 

@@ -1,6 +1,6 @@
 # Known-simplification topics (mandatory `contested-mechanism` tagging)
 
-Purpose: close the accuracy blind spot that ankibro rule 11 / rule 9 tagging
+Purpose: close the accuracy blind spot that ankibro's contested-mechanism tagging rule / the bridged-rationale confidence marking rule tagging
 otherwise leaves open. Those tags only fire when ankibro *recognizes* it is
 bridging or compressing. A mechanism ankibro believes is a settled, directly
 sourced fact — but which is actually one of medicine's commonly-oversimplified
@@ -10,7 +10,7 @@ the same flat confidence as a trivially-true fact and never gets tagged.
 This file is the topic-triggered backstop. **Any card whose content falls under a
 topic listed here gets `needs-verification` + `contested-mechanism` automatically,
 regardless of ankibro's self-assessed confidence and regardless of whether the
-rationale reads as "settled."** This works the same way rule 9's atypical-topic
+rationale reads as "settled."** This works the same way the bridged-rationale confidence marking rule's atypical-topic
 default-inversion does — triggered by topic area, not by a per-card "does this
 feel bridged" judgment. It does not require ankibro to be *right* about the
 medicine, only to recognize that the topic is one where automatic caution beats
@@ -26,7 +26,7 @@ should be rare and deliberate.
 - **ankibro** (generation): before finalizing tags, check each card's subject
   against this list. If it matches, force `needs-verification` +
   `contested-mechanism` even if the rationale looks fully settled, and add
-  "(simplified — see full pathway)" to the rationale per rule 11.
+  "(simplified — see full pathway)" to the rationale per the contested-mechanism tagging rule.
 - **ankibro-supervisor** (audit, checklist item 14): structural-only check —
   if a card's topic/subtopic tag or stem clearly falls under a listed entry
   and the card lacks `contested-mechanism`, flag it. This is a string/topic

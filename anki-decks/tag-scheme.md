@@ -140,7 +140,7 @@ under one domain.**
   per-card by judgment, but it also fires **automatically by topic**: any card
   whose subject is listed in `known-simplifications.md` gets
   `contested-mechanism` regardless of how settled the rationale looks (ankibro
-  rule 11's topic-triggered clause; the supervisor checks this as item 14).
+  the contested-mechanism tagging rule's topic-triggered clause; the supervisor checks this as item 14).
 - `corrected::<year-month>` is a cross-cutting meta-tag for cards fixed after
   being found wrong post-hoc — always paired with a real topic tag.
 - `corroborated::<year-month>` is a cross-cutting meta-tag for cards whose
